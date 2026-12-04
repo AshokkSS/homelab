@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""har-trim: shrink a .har capture down to the API calls, for pasting into an LLM.
+
+Drops static assets (images, fonts, CSS, JS), CORS preflights and known
+tracking/telemetry hosts, de-duplicates repeated requests, strips noisy
+browser headers, redacts common secrets (best effort, review the output) and truncates response bodies.
+
+Usage:
+  har-trim capture.har                    # writes capture.trimmed.md next to it
+  har-trim capture.har -o -               # print to stdout
+  har-trim capture.har --host example    # only hosts containing "example"
+  har-trim capture.har --no-redact        # keep cookie/token values
+  har-trim capture.har --body 4000        # longer response previews
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
+
+STATIC_TYPES = re.compile(
+    r"^(image/|font/|audio/|video/|text/css|text/javascript|application/javascript"
+    r"|application/x-javascript|application/font|application/vnd\.google\.octet-stream)"
+)
+STATIC_EXT = re.compile(
+    r"\.(png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf|eot|css|js|mjs|map|mp4|webm)(\?|$)", re.I
+)
+NOISE_HOSTS = re.compile(
+    r"(google-analytics|googletagmanager|doubleclick|googlesyndication|play\.google\.com"
+    r"|update\.googleapis|content-autofill\.googleapis|gvt1\.com|amazon-adsystem|facebook"
+    r"|hotjar|segment\.io|sentry\.io|newrelic|nr-data|go-mpulse|trustarc|onetrust|cookielaw"
+    r"|tiqcdn|tealium|safebrowsing\.googleapis|addtoany|clarity\.ms|bing\.com|newassets\.hcaptcha)",
+    re.I,
+)
+# Headers the browser adds on its own; they rarely matter when recreating a request.
+DROP_HEADERS = {
+    "accept-encoding", "accept-language", "connection", "content-length", "host",
+    "pragma", "cache-control", "upgrade-insecure-requests", "dnt", "priority", "te",
+    "sec-fetch-dest", "sec-fetch-mode", "sec-fetch-site", "sec-fetch-user", "sec-gpc",
+}
+SECRET_HEADERS = re.compile(r"^(cookie|set-cookie|authorization|proxy-authorization|x-api-key|.*token.*|.*secret.*|.*session.*|.*captcha.*)$", re.I)
+SECRET_WORDS = r"(?:token|secret|password|passwd|pwd|session|auth|api[_-]?key|apikey|key|sig|signature|code|otp|cvv|cvc)"
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+SECRET_PARAMS = re.compile(r"(token|secret|password|passwd|pwd|session|auth|key|sig|signature|code)", re.I)
+
+
+def redact(value):
+    return "<REDACTED len=%d>" % len(value)
+
+
+def keep_header(name):
+    n = name.lower()
+    return not (n.startswith(":") or n in DROP_HEADERS or n.startswith("sec-ch-"))
+
+
+def fmt_headers(headers, do_redact):
+    out = []
+    for h in headers:
+        if not keep_header(h["name"]):
+            continue
+        val = h["value"]
+        if do_redact and SECRET_HEADERS.match(h["name"]):
+            if h["name"].lower() == "cookie":
+                # Keep cookie names so the model knows which ones the site needs.
+                val = "; ".join(c.split("=", 1)[0].strip() + "=<REDACTED>" for c in val.split(";") if c.strip())
+            else:
+                val = redact(val)
+        out.append("  %s: %s" % (h["name"], val))
+    return out
+
+
+def redact_url(url, do_redact):
+    if not do_redact:
+        return url
+    parts = urlsplit(url)
+    if "@" in parts.netloc:  # user:password@host
+        parts = parts._replace(netloc="<REDACTED>@" + parts.netloc.rsplit("@", 1)[1])
+    if parts.fragment and SECRET_PARAMS.search(parts.fragment):  # e.g. #access_token=...
+        parts = parts._replace(fragment="<REDACTED>")
+    if parts.query:
+        q = "&".join(
+            "%s=%s" % (k, redact(v) if SECRET_PARAMS.search(k) else v)
+            for k, v in parse_qsl(parts.query, keep_blank_values=True)
+        )
+        parts = parts._replace(query=q)
+    return EMAIL.sub("<EMAIL>", parts.geturl())
+
+
+def redact_body(text, do_redact):
+    if not do_redact or not text:
+        return text
+    # JSON "secret_ish_key": "value" (strings) and "secret_ish_key": 12345 (numbers)
+    text = re.sub(r'("[^"]*' + SECRET_WORDS + r'[^"]*"\s*:\s*)("[^"]*"|-?\d[\d.]*)',
+                  r'\1"<REDACTED>"', text, flags=re.I)
+    # form-encoded secret_ish_key=value
+    text = re.sub(r'(^|[&?\s])([^=&\s]*' + SECRET_WORDS + r'[^=&\s]*)=([^&\s]*)',
+                  r'\1\2=<REDACTED>', text, flags=re.I)
+    return EMAIL.sub("<EMAIL>", text)
+
+
+def compact(text, mime, limit):
+    if not text:
+        return ""
+    if "json" in mime:
+        try:
+            text = json.dumps(json.loads(text), separators=(",", ":"), ensure_ascii=False)
+        except ValueError:
+            pass
+    if len(text) > limit:
+        text = text[:limit] + " ...[truncated, %d chars total]" % len(text)
+    return text
+
+
+def is_noise(entry, host_filter):
+    req, resp = entry["request"], entry["response"]
+    url = req["url"]
+    host = urlsplit(url).netloc
+    mime = (resp.get("content", {}).get("mimeType") or "").split(";")[0].strip().lower()
+    if host_filter and not any(h.lower() in host.lower() for h in host_filter):
+        return True
+    if req["method"] == "OPTIONS" or url.startswith("data:"):
+        return True
+    if NOISE_HOSTS.search(host):
+        return True
+    if STATIC_TYPES.match(mime) or STATIC_EXT.search(urlsplit(url).path):
+        return True
+    return False
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("har")
+    ap.add_argument("-o", "--out", help="output file, or - for stdout (default: <name>.trimmed.md)")
+    ap.add_argument("--host", action="append", help="only keep hosts containing this text (repeatable)")
+    ap.add_argument("--body", type=int, default=1500, help="max chars of each response body (default 1500)")
+    ap.add_argument("--req-body", type=int, default=3000, help="max chars of each request body (default 3000)")
+    ap.add_argument("--html", action="store_true", help="also keep text/html responses")
+    ap.add_argument("--no-redact", action="store_true", help="keep cookie, token and password values")
+    args = ap.parse_args()
+
+    har = json.load(open(args.har, encoding="utf-8"))
+    entries = har["log"]["entries"]
+    do_redact = not args.no_redact
+
+    blocks, seen, dupes = [], {}, 0
+    for e in entries:
+        if is_noise(e, args.host):
+            continue
+        req, resp = e["request"], e["response"]
+        mime = (resp.get("content", {}).get("mimeType") or "").split(";")[0].strip().lower()
+        accept = next((h["value"] for h in req.get("headers", []) if h["name"].lower() == "accept"), "")
+        is_page = mime == "text/html" or accept.startswith("text/html")
+        if is_page and not args.html and req["method"] == "GET":
+            continue
+        post = (req.get("postData") or {}).get("text") or ""
+        key = (req["method"], req["url"], post)
+        if key in seen:
+            seen[key] += 1
+            dupes += 1
+            continue
+        seen[key] = 1
+
+        lines = ["## %d. %s %s" % (len(blocks) + 1, req["method"], redact_url(req["url"], do_redact)),
+                 "Status: %s %s" % (resp["status"], mime)]
+        hdrs = fmt_headers(req.get("headers", []), do_redact)
+        if hdrs:
+            lines += ["Request headers:"] + hdrs
+        if post:
+            ptype = (req.get("postData") or {}).get("mimeType", "")
+            lines += ["Request body (%s):" % ptype, "  " + compact(redact_body(post, do_redact), ptype, args.req_body)]
+        set_cookies = [h["value"].split("=", 1)[0] for h in resp.get("headers", []) if h["name"].lower() == "set-cookie"]
+        if set_cookies:
+            lines.append("Sets cookies: " + ", ".join(set_cookies))
+        body = compact(redact_body(resp.get("content", {}).get("text") or "", do_redact), mime, args.body)
+        if resp.get("content", {}).get("encoding") == "base64":
+            body = "<base64 body, %d chars>" % len(resp["content"].get("text") or "")
+        if body:
+            lines += ["Response:", "  " + body]
+        blocks.append((key, lines))
+
+    # Note how many times each request repeated, now that counting is done.
+    out_blocks = []
+    for key, lines in blocks:
+        if seen[key] > 1:
+            lines[0] += "  (x%d)" % seen[key]
+        out_blocks.append("\n".join(lines))
+
+    header = "# Trimmed HAR: %s\n%d of %d requests kept (%d duplicates merged). %s\n" % (
+        Path(args.har).name, len(blocks), len(entries), dupes,
+        "Partly redacted (auth headers, cookies, token/key/password fields, emails): review before sharing." if do_redact else "Secrets NOT redacted.")
+    text = header + "\n" + "\n\n".join(out_blocks) + "\n"
+
+    out = args.out or str(Path(args.har).with_suffix("")) + ".trimmed.md"
+    if out == "-":
+        sys.stdout.write(text)
+    else:
+        Path(out).write_text(text, encoding="utf-8")
+        print("Wrote %s" % out, file=sys.stderr)
+    print("%d requests kept of %d, ~%d tokens (model fits ~32,000)" % (len(blocks), len(entries), len(text) // 4), file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
