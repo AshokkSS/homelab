@@ -1,5 +1,25 @@
 # homelab
 
+<!-- stats:start -->
+<div align="center">
+
+### ⚡ Live from the homelab
+
+![Claude Code](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.claude&label=Claude%20Code&style=for-the-badge&color=D97757&labelColor=1f2328&cacheSeconds=1800&logo=anthropic&logoColor=white) ![Codex](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.codex&label=Codex&style=for-the-badge&color=412991&labelColor=1f2328&cacheSeconds=1800&logo=openai&logoColor=white) ![Claude ↔ Codex reviews](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.reviews&label=Claude%20%E2%86%94%20Codex%20reviews&style=for-the-badge&color=6E56CF&labelColor=1f2328&cacheSeconds=1800)
+
+![Gemma 12B · local](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.gemma&label=Gemma%2012B%20%C2%B7%20local&style=for-the-badge&color=1A73E8&labelColor=1f2328&cacheSeconds=1800&logo=google&logoColor=white) ![Qwen 27B · local](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.qwen&label=Qwen%2027B%20%C2%B7%20local&style=for-the-badge&color=615CED&labelColor=1f2328&cacheSeconds=1800)
+
+![Pi-hole](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.pihole&label=Pi-hole&style=for-the-badge&color=96060C&labelColor=1f2328&cacheSeconds=1800&logo=pihole&logoColor=white) ![Block list](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.blocklist&label=Block%20list&style=for-the-badge&color=5D0A0D&labelColor=1f2328&cacheSeconds=1800&logo=pihole&logoColor=white) ![Photos self-hosted](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.photos&label=Photos%20self-hosted&style=for-the-badge&color=4250AF&labelColor=1f2328&cacheSeconds=1800&logo=immich&logoColor=white)
+
+![Home server up](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.uptime&label=Home%20server%20up&style=for-the-badge&color=A81D33&labelColor=1f2328&cacheSeconds=1800&logo=debian&logoColor=white) ![Lexi mail triage](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.mail&label=Lexi%20mail%20triage&style=for-the-badge&color=EA4335&labelColor=1f2328&cacheSeconds=1800&logo=gmail&logoColor=white) ![Data-broker removals](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.privacy&label=Data-broker%20removals&style=for-the-badge&color=2E7D32&labelColor=1f2328&cacheSeconds=1800)
+
+![updated](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgist.githubusercontent.com%2FAshokkSS%2F87bf80d7dfbec0d1d7d1ad94b6ac32e5%2Fraw%2Fhomelab-stats.json&query=%24.updated&label=updated&style=flat-square&color=30363d&labelColor=1f2328&cacheSeconds=1800)
+
+<sub>Pulled live by the badges from a stats file Lexi, my local AI assistant, refreshes every 30 minutes. Counts only, nothing personal.</sub>
+
+</div>
+<!-- stats:end -->
+
 Everything I build, and **how I build it with AI**. That includes a self-hosted photo server, a Home Assistant setup with an Apple Home video doorbell, private AI on a Mac mini, an iPhone + Apple Watch app, and an autonomous trading engine. My workflow is a two-agent process: Claude Code builds, Codex reviews, and substantial changes go back and forth until Codex approves.
 
 This repo holds the write-ups and one tool that's safe to share. The source code for each project is in private repos.
@@ -32,25 +52,6 @@ flowchart LR
   LX -- nightly backup + updates --> HA
   DB -- Apple Home alerts --> Phone
 ```
-
-<!-- stats:start -->
-## Live stats
-*Updated 5 Dec 2026 13:56 UTC, three times a day, by Lexi.*
-
-| | |
-|---|---|
-| Tokens through Claude Code (main agent) | 2.24 billion since 17 Oct 2026 (33.54 million fresh in/out, the rest cached context) |
-| Tokens through Codex (reviewer) | 1.06 billion over 127 sessions since 17 Oct 2026 |
-| Claude ↔ Codex review threads | 27 (240 messages) |
-| Tokens through Gemma 12B (local, Lexi) | 0 (counting started 5 Dec 2026) |
-| Tokens through Qwen 27B (local, idle-time jobs) | 98,248 in 18 jobs, 23.6 tokens/s average |
-| Ads and trackers blocked by Pi-hole | 9,248 of 107,438 DNS lookups since 5 Dec 2026 |
-| Domains on the block list | 80,609 |
-| Photos and videos self-hosted (Immich) | 110,893 (93,237 photos, 17,656 videos, 405 GB) |
-| Home server uptime | 23 hours |
-| Emails triaged by Lexi | 2 (0 worth a notification) |
-| Data-removal requests sent to data brokers | 24 |
-<!-- stats:end -->
 
 ## Projects
 | Project | What it is | Built with |

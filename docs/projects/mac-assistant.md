@@ -17,7 +17,7 @@ It started as a local AI that keeps the Mac tidy and grew into **Lexi**, a backg
 | Pi-hole watcher | Reviews what the home DNS blocker blocks and flags domains that sites actually need (payments, checkout redirects), using rules, the local model, and a nightly second opinion from Claude with no tools. |
 | Data-removal requests | Sends UK GDPR erasure requests to data brokers through a guarded sender and tracks the replies. |
 | Phone notifications | Every Lexi notification is mirrored to the phone. Mail pushes carry only the sender and subject. |
-| Live stats | Three times a day it gathers usage numbers (agent and local-model tokens, DNS blocks, self-hosted photos) into the [Live stats](../../README.md#live-stats) table, published through the same fail-closed gate as every showcase change. |
+| Live stats | Every 30 minutes it gathers usage numbers (agent and local-model tokens, DNS blocks, self-hosted photos) and writes them to a small public JSON file with one GitHub API call. The badges at the top of this repo's README read that file live, so updates need no commits. Every value must be a plain count and pass the showcase's never-public patterns before it's sent. |
 | Storage cleaner | A Mint-style "X GB can be freed" review page. Nothing is deleted until you tick and confirm. |
 | Lexi.app | A tiny Swift app for notifications that open links when clicked, and a status pill in the notch. |
 
