@@ -4,11 +4,22 @@
 | Role | Model | Runtime | Why |
 |---|---|---|---|
 | Always-on router and quick answers | Gemma 4 12B QAT (7.2 GB) | Ollama | Small enough to stay loaded next to normal apps, and it has vision. |
-| Heavy jobs and private coding | Qwen3.8-27B "Fable" MTP, IQ3_M (14.5 GB) | llama.cpp | The strongest model we've tried that fits. MTP speculative decoding gives about 21 tok/s on this Mac. |
+| Heavy jobs and private coding | Qwen3.8-27B "Fable" MTP, IQ2_M (12.1 GB), 32k context | llama.cpp | The strongest model that fits beside everyday apps. MTP speculative decoding gives about 22 tok/s on this Mac. Moved from 3-bit to 2-bit after measuring (below). |
 | Main agent and reviewer | Claude Code + Codex | cloud | For hard, multi-step reasoning. |
 
 ## Memory budget
-24 GB total, minus 6–8 GB for macOS and apps, leaves about 14–16 GB for a model and its KV cache. That's why the 27B runs at 3-bit: at 4-bit there'd be too little room left for a useful context.
+24 GB total. Measured with a browser and a terminal open, macOS and apps use about 9–10 GB, which leaves roughly 14 GB for a model and its KV cache. The 27B at 2-bit with a 32k context measured 14.0 GB resident; Gemma's 32k context costs only 0.2 GB more than 16k.
+
+**3-bit vs 2-bit, same three-turn coding task (write and extend tests in a real repo):**
+
+| | 27B 3-bit (14.5 GB) | 27B 2-bit (12.1 GB) |
+|---|---|---|
+| Finished | yes, 43 passing tests | yes, 31 passing tests |
+| Time | 7.3 min | 4.7 min |
+| Memory pressure at warning | 80% of the time | 39% of the time |
+| Swapped to disk | 8.4 GB | 2.3 GB |
+
+The 3-bit build did more, but kept the Mac at warning pressure and wrote four times as much swap, so the 2-bit build is the default. A 16k context was too small for an agent on a real repo (it ran out after reading a 400-line file), so both models now use 32k.
 
 ## The heavy/light switcher
 The 27B model must never sit in memory while the Mac is in use. A small supervisor:
@@ -18,6 +29,19 @@ The 27B model must never sit in memory while the Mac is in use. A small supervis
 - Measured under these rules with everyday apps open: 24–25 tokens/s, with about 87% of speculative drafts accepted.
 - Runs a job queue with retries, where interruptions don't count as failures. Jobs simply wait for the next idle window.
 - Owns its server through a tagged process, so a model started by hand is never killed.
+
+## The model swapper (for coding while I'm at the Mac)
+Coding agents use one OpenAI-compatible endpoint with three choices: "auto" (the 27B when it fits, else the 12B, sticky for a session), or either model by name. Picking the 27B by name never silently falls back: if it can't run, the agent gets an error saying why. Lexi's own requests still stop it within about 2 s, and the agent retries on the 12B. While the 27B is loaded, only critical pressure or sustained heavy swapping stops it, thresholds chosen from recorded sessions.
+
+**Five mock coding tasks, each checked automatically:**
+
+| | 27B (2-bit) | 12B |
+|---|---|---|
+| Passed | 5 of 5 | 4 of 5 (ran out of output on the explanation task) |
+| Total time | 10.5 min | 22 min |
+| Malformed tool calls | 0 | 9 |
+
+**Delegating from a bigger agent.** An experiment: Claude reads the repo and writes a precise brief, the local 27B does the change in an isolated git worktree, and the result is checked by command and reviewed before anything is applied. It worked for narrow jobs (tests for named functions, a one-function bug fix). The failures taught more than the successes: a verbose test command filled the model's 32k window, and briefs need to name files and say exactly how to mock anything that touches real state.
 
 ## A small comparison
 Fable was compared with another fine-tune of the same 27B base (IQ4_XS), on a handful of our own prompts with all apps closed. Fable gave more correct answers; the other was 20–30% faster. It's an informal test, not a benchmark, and Fable stayed.

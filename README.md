@@ -58,8 +58,8 @@ flowchart LR
 |---|---|---|
 | [Newsflow](docs/projects/newsflow.md) | An autonomous news and price-action trading engine with nightly AI-agent reviews | Python, FastAPI, Postgres, Railway · ~480 tests |
 | [Cut](docs/projects/cut-tracker.md) | An iPhone + Apple Watch training and diet tracker, offline-first, with an AI coach | Swift, SwiftUI, SwiftData, WatchConnectivity · ~160 tests |
-| [mac-assistant / Lexi](docs/projects/mac-assistant.md) | A local-AI Mac assistant: file Q&A, auto-filing, mail triage, health jobs, storage cleaner | Python, launchd, Ollama, llama.cpp, Swift · 329 tests |
-| [Local AI](docs/local-ai.md) | 12B and 27B models on 24 GB, with an idle-only heavy-model switcher | llama.cpp, Ollama, MTP speculative decoding |
+| [mac-assistant / Lexi](docs/projects/mac-assistant.md) | A local-AI Mac assistant: file Q&A, auto-filing, mail triage, health jobs, storage cleaner | Python, launchd, Ollama, llama.cpp, Swift · 412 tests |
+| [Local AI](docs/local-ai.md) | 12B and 27B models on 24 GB: an idle-time switcher, and a model swapper for coding agents tuned on measured sessions | llama.cpp, Ollama, MTP speculative decoding |
 | [Home server](docs/homeserver.md) | An old PC turned into a Debian + Docker server replacing Google Photos | Debian, Docker Compose, Immich, Tailscale |
 | [Home Assistant](docs/home-assistant.md) | A WebRTC-only Nest doorbell made into a native Apple Home video doorbell | HA, go2rtc (patched), HomeKit, YAML templates |
 | [Trackers research](docs/projects/trackers-research.md) | A parcel-tracking client and browser-telemetry research | Python, Node, HAR analysis via MCP · 232 tests |
@@ -105,7 +105,7 @@ Click a project to expand it.
 - **Home Assistant over WebSocket and REST:** nightly backups, safe-order updates and alert de-duplication.
 - **Email triage pipeline:** IMAP polling with crash-safe cursors, rules before a local LLM, DMARC and lookalike checks against phishing, at-least-once delivery with per-channel retries, and replay validation on real mail before launch.
 - **Privacy-safe automation:** a GDPR request sender with template re-render checks, a recipient allowlist, an atomic send ledger and authenticated reply matching.
-- **Testing:** 329 tests, with side-effecting calls guarded.
+- **Testing:** 412 tests, with side-effecting calls guarded and a tracer that proves no test touches the live assistant.
 </details>
 
 <details>
@@ -114,7 +114,8 @@ Click a project to expand it.
 - **Model selection under hard memory limits:** weights plus KV-cache budgeting, and choosing quantisation (IQ3_M vs IQ4_XS) by measured quality and speed.
 - **Inference tuning:** MTP speculative decoding (about 21 tok/s and ~65% draft acceptance, measured at setup on this Mac), flash attention, and context-length trade-offs.
 - **Serving:** OpenAI-compatible llama-server endpoints used by aider and by the assistant.
-- **Evaluation:** an informal side-by-side of two 27B variants so far. Planned next: a replay of real cases, peak-memory profiling at several context sizes, and tool-calling robustness tests.
+- **Resource-aware serving:** one endpoint that swaps between a 27B and a 12B model by measured memory headroom, with stop rules tuned from recorded pressure and swap data.
+- **Evaluation:** 3-bit vs 2-bit on a real multi-turn task, three models on the same agent task, and five automatically checked mock coding tasks comparing the 27B and 12B on correctness, time and malformed tool calls.
 </details>
 
 <details>

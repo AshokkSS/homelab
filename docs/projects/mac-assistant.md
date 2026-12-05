@@ -13,6 +13,7 @@ It started as a local AI that keeps the Mac tidy and grew into **Lexi**, a backg
 | Project caretaker | Runs registered checks on my repos hourly in isolated git worktrees, attempts local-model repairs that need my approval to apply, and writes "where I left off" summaries when I'm idle. |
 | Lexi health jobs | Nightly Home Assistant backup and safe-order updates. Mac health sampling with quiet, de-duplicated alerts and a daily report to Obsidian. |
 | Heavy/light switcher | Runs a 27B model while I'm away and preempts it in about 1.5 s. It judges memory by pressure and the model's own progress rather than swap, and makes room first by closing a short opt-in list of apps politely. |
+| Model swapper | One local OpenAI-compatible endpoint for coding agents. It serves the 27B model while I'm at the Mac when it fits, otherwise the 12B, and Lexi's own requests still come first. Agents can pick "auto", the 27B or the 12B by name. |
 | Mail watcher | Reads Gmail read-only every 30 s and pushes only what needs me: replies in threads I wrote in and time-sensitive updates. Rules go first, then the local 12B model. Sender-authentication and lookalike checks keep phishing out of pushes, and the rest waits for an evening digest. |
 | Pi-hole watcher | Reviews what the home DNS blocker blocks and flags domains that sites actually need (payments, checkout redirects), using rules, the local model, and a nightly second opinion from Claude with no tools. |
 | Data-removal requests | Sends UK GDPR erasure requests to data brokers through a guarded sender and tracks the replies. |
@@ -22,8 +23,8 @@ It started as a local AI that keeps the Mac tidy and grew into **Lexi**, a backg
 | Lexi.app | A tiny Swift app for notifications that open links when clicked, and a status pill in the notch. |
 
 ## How it was built
-- **329 tests.** Side-effecting paths (sending, deleting, launchd) are guarded in tests, after an early incident where a test reached a real send path through a default argument.
-- **Every big feature had a Codex design review and then code review until approved:** the switcher took 5 rounds, the storage cleaner 4, the deals monitor 6, the data-removal sender 3, and the mail watcher a design review plus 6 rounds.
+- **412 tests.** Side-effecting paths (sending, deleting, launchd) are guarded in tests, after an early incident where a test reached a real send path through a default argument.
+- **Every big feature had a Codex design review and then code review until approved:** the model swapper took 4 design rounds and 4 code rounds, the switcher 5, the storage cleaner 4, the deals monitor 6, the data-removal sender 3, and the mail watcher a design review plus 6 rounds.
 - **The switcher's design** shows the care involved:
   - inference demand is registered under a lock before the model loads;
   - a fast thread watches for demand and pause requests every 0.1 s;
@@ -47,6 +48,10 @@ It started as a local AI that keeps the Mac tidy and grew into **Lexi**, a backg
   Measured in the first session under the new rules: 24–25 tokens/s with about 87% of speculative drafts accepted, at warning-level pressure.
 - **Mail triage that's tested on real mail before it's switched on.** A replay command runs the whole pipeline over past days without notifying anyone. Over three days it would have pushed 14 of 370 emails, and every one that needed action was among them. The replay also exposed rotating-sender phishing that passed authentication, which is why lookalike checks exist. Delivery is at-least-once with per-channel retries, and the mailbox cursor moves in the same commit as the saved message.
 - **A sender that can't overshare.** Each data-removal letter is re-rendered from its template and must match byte-for-byte before it goes out. Its recipient must be on an allowlist, and a block-list stops addresses, dates of birth and ID numbers. A ledger claims each send atomically, so nothing is sent twice, and replies only count if Gmail authenticated them.
+
+- **A model swapper built from measurements, not guesses.** Coding agents talk to one endpoint inside the switcher's supervisor, so there is a single owner for the 27B model. The model server inherits the lock that stops the 12B from loading, so even a supervisor crash can't leave both models in memory (tested with the real server). Its memory rules were tuned on recorded sessions: with the 27B loaded, warning-level pressure was normal (78% of a 17-minute session, never critical), and every "warning for N seconds" limit from 20 s to 3 min would have cut working sessions. So warning alone no longer stops it; sustained heavy swapping or critical pressure does.
+- **Picking models by experiment.** The same five mock coding tasks (a bug fix, a small feature, finding bugs in a function, a shell script, a cross-file rename), each with an automatic check: the 27B model at 2-bit did 5 of 5 in about 10 minutes with no malformed tool calls; the 12B did 4 of 5 in 22 minutes with 9. A fast 24B mixture-of-experts model was three times quicker and barely touched memory, but kept sending malformed tool calls, so it wasn't kept.
+- **Tests that can't touch the live system.** Two tests were found taking the real model lock, which stopped a live model session; a tracer now confirms no test touches the assistant's real state.
 
 ## What it shows
 Turning a local LLM into something useful every day: tool calling with consent, background scheduling, resource-aware model management, and defensive design around anything that touches files.
