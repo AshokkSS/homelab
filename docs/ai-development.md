@@ -52,6 +52,7 @@ The goal is agents that **do work while I'm away**, safely:
 | [`har-trim`](../tools/har-trim) | Turns megabyte browser captures into a compact, redacted summary of the API calls that a model can reason about. |
 | Secret-gated publishing | Every push is blocked unless a gitleaks scan of the tree and the full history is clean. Configs are exported through allowlists with automatic redaction. This repo was built that way. |
 | Heavy/light model switcher | Lets a 27B local model do background work only while the Mac is idle, and hands memory back within about 1.5 s. See [Local AI](local-ai.md). |
+| `qwen-task` (delegating to the local model) | Claude or Codex writes a precise brief; the local 27B does the change in an isolated git worktree; the tool runs the check itself and hands back a patch for review, and nothing reaches the repo until the manager applies it. Process handling was hardened over 8 Codex review rounds (every signal provably reaches only the task's own processes, a lease protects running tasks from cleanup, failed output capture is never reported as success), with 23 offline tests using a fake agent. Two sets of tests in my repos were written this way and merged. |
 
 ## Habits that make AI-written code trustworthy
 - **Safety rules live in the design**, not in the agent's good intentions: confirm before sending, no deletes without a click, read-only roles for live data.

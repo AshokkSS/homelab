@@ -162,7 +162,7 @@ Click a project to expand it.
 <details>
 <summary><b>Agent skills and workflow</b>: Claude Code + Codex (agent engineering)</summary>
 
-- **Multi-agent orchestration:** a persistent Claude ↔ Codex dialogue with session resume, read-only sandboxing, and live logs to Obsidian.
+- **Multi-agent orchestration:** a persistent Claude ↔ Codex dialogue with session resume, read-only sandboxing, and live logs to Obsidian; plus delegation of narrow tasks to a local 27B model in isolated worktrees, checked and reviewed before anything is applied.
 - **Skill authoring:** reusable SKILL.md playbooks shared by two agents through symlinks, plus project-specific operating procedures (status, audits, reviews, change pipeline).
 - **Agent safety:** consent gates, treating untrusted content as data, least-privilege credentials, and secret-gated publishing (gitleaks over tree and history).
 - **Publishing gate:** this showcase updates itself after each push, but only through a fail-closed check of every outgoing file version, path, message and author, with 23 adversarial tests.
