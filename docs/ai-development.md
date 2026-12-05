@@ -27,7 +27,7 @@ A snapshot from 4 Dec 2026. Commits count all branches. Tests are test cases def
 | Project | Commits | Tests | Reviewed by Codex |
 |---|---|---|---|
 | Newsflow (trading engine) | 330+ | ~480 | Changes made through its `change` skill, plus autonomous nightly reviews |
-| Mac assistant / Lexi | 38 | 232 | Switcher 5 rounds, storage cleaner 4, deals monitor 6 |
+| Mac assistant / Lexi | 42 | 329 | Switcher 5 rounds, storage cleaner 4, deals monitor 6, mail watcher 6 |
 | Cut (iPhone + Watch) | 30 | ~160 | Design 4 rounds, each feature 4–5 rounds |
 | Trackers research | 76 | 232 offline (reported by the repo) | Research checkpoints |
 | Chrome extension | 5 | 24 | Privacy and permissions review |

@@ -12,8 +12,10 @@
 
 ## The heavy/light switcher
 The 27B model must never sit in memory while the Mac is in use. A small supervisor:
-- Starts it only after **20 minutes with no keyboard or mouse input**, and only if at least 9 GB is free once the light model has unloaded.
-- **Stops it within about 1.5 s** when input arrives, memory pressure rises, swap grows, the Mac heats up, or a light-model request needs the memory.
+- Starts it only after **20 minutes with no keyboard or mouse input**, and only if the model fits beside the memory macOS can't page out (idle apps may be swapped while I'm away).
+- **Stops it within about 1.5 s** when input arrives, a light-model request needs the memory, the Mac heats up, or memory pressure turns critical. Under warning-level pressure it keeps going while it's still making progress: generating and reading the prompt are judged separately, and every job has a hard time limit.
+- Quick light-model requests (mail, voice) only pause it for 3 minutes. Mail that needs the light model waits up to 3 minutes for it, so the two share the Mac.
+- Measured under these rules with everyday apps open: 24–25 tokens/s, with about 87% of speculative drafts accepted.
 - Runs a job queue with retries, where interruptions don't count as failures. Jobs simply wait for the next idle window.
 - Owns its server through a tagged process, so a model started by hand is never killed.
 

@@ -12,17 +12,21 @@ It started as a local AI that keeps the Mac tidy and grew into **Lexi**, a backg
 | Document filer | Reads documents and files them as `Documents/Personal/<Category>/<YYYY-MM> <Title>` using the local model. |
 | Project caretaker | Runs registered checks on my repos hourly in isolated git worktrees, attempts local-model repairs that need my approval to apply, and writes "where I left off" summaries when I'm idle. |
 | Lexi health jobs | Nightly Home Assistant backup and safe-order updates. Mac health sampling with quiet, de-duplicated alerts and a daily report to Obsidian. |
-| Heavy/light switcher | Runs a 27B model only while the Mac is idle and preempts it in about 1.5 s. |
+| Heavy/light switcher | Runs a 27B model while I'm away and preempts it in about 1.5 s. It judges memory by pressure and the model's own progress rather than swap, and makes room first by closing a short opt-in list of apps politely. |
+| Mail watcher | Reads Gmail read-only every 30 s and pushes only what needs me: replies in threads I wrote in and time-sensitive updates. Rules go first, then the local 12B model. Sender-authentication and lookalike checks keep phishing out of pushes, and the rest waits for an evening digest. |
+| Pi-hole watcher | Reviews what the home DNS blocker blocks and flags domains that sites actually need (payments, checkout redirects), using rules, the local model, and a nightly second opinion from Claude with no tools. |
+| Data-removal requests | Sends UK GDPR erasure requests to data brokers through a guarded sender and tracks the replies. |
+| Phone notifications | Every Lexi notification is mirrored to the phone. Mail pushes carry only the sender and subject. |
 | Storage cleaner | A Mint-style "X GB can be freed" review page. Nothing is deleted until you tick and confirm. |
 | Lexi.app | A tiny Swift app for notifications that open links when clicked, and a status pill in the notch. |
 
 ## How it was built
-- **232 tests.** Side-effecting paths (sending, deleting, launchd) are guarded in tests, after an early incident where a test reached a real send path through a default argument.
-- **Every big feature had a Codex design review and then code review until approved:** the switcher took 5 rounds, the storage cleaner 4, the deals monitor 6.
+- **329 tests.** Side-effecting paths (sending, deleting, launchd) are guarded in tests, after an early incident where a test reached a real send path through a default argument.
+- **Every big feature had a Codex design review and then code review until approved:** the switcher took 5 rounds, the storage cleaner 4, the deals monitor 6, the data-removal sender 3, and the mail watcher a design review plus 6 rounds.
 - **The switcher's design** shows the care involved:
   - inference demand is registered under a lock before the model loads;
   - a fast thread watches for demand and pause requests every 0.1 s;
-  - a slow thread watches idle time, memory pressure, swap growth, temperature and the schedule window;
+  - a slow thread watches idle time, memory pressure, the job's progress, temperature and free disk;
   - the supervisor kills only processes carrying its own tag;
   - a job queue separates interruptions from real failures.
 - **Security in the storage cleaner's review page:**
@@ -31,6 +35,17 @@ It started as a local AI that keeps the Mac tidy and grew into **Lexi**, a backg
   - a strict content security policy;
   - nothing is pre-ticked;
   - every path is re-checked just before acting.
+
+## Recent work, in more detail
+- **Running a 27B model next to everyday apps on 24 GB.** The first version stopped the model whenever swap grew, so it rarely ran while apps were left open. Now:
+  - it starts if the model fits beside what macOS can't page out;
+  - it stops at once on critical memory pressure;
+  - on sustained warning pressure it stops only if the model slows to a crawl;
+  - reading the prompt and generating are judged separately, with a hard time limit per job.
+
+  Measured in the first session under the new rules: 24–25 tokens/s with about 87% of speculative drafts accepted, at warning-level pressure.
+- **Mail triage that's tested on real mail before it's switched on.** A replay command runs the whole pipeline over past days without notifying anyone. Over three days it would have pushed 14 of 370 emails, and every one that needed action was among them. The replay also exposed rotating-sender phishing that passed authentication, which is why lookalike checks exist. Delivery is at-least-once with per-channel retries, and the mailbox cursor moves in the same commit as the saved message.
+- **A sender that can't overshare.** Each data-removal letter is re-rendered from its template and must match byte-for-byte before it goes out. Its recipient must be on an allowlist, and a block-list stops addresses, dates of birth and ID numbers. A ledger claims each send atomically, so nothing is sent twice, and replies only count if Gmail authenticated them.
 
 ## What it shows
 Turning a local LLM into something useful every day: tool calling with consent, background scheduling, resource-aware model management, and defensive design around anything that touches files.

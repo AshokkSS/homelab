@@ -19,3 +19,4 @@
 - End every chunk of work with a ready-to-paste prompt for the next step.
 - Never bind side-effecting functions as default arguments: a test once reached a real "send" path that way.
 - Identify disks by serial, scan repos for secrets before pushing, and read third-party skills before vendoring them.
+- **This showcase keeps itself up to date.** After a push to any project repo, the agent updates the matching write-up here and publishes it only if an automated gate passes. The gate checks exactly what the push would publish: every file version in the outgoing history, file paths, commit messages and author identity. It runs a secret scanner with its built-in rules only, plus a private list of things that must never be public. It fails closed on any error, and 23 attack tests (text added then removed, merge-only content, suppression files) keep it honest.

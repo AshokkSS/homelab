@@ -38,7 +38,7 @@ flowchart LR
 |---|---|---|
 | [Newsflow](docs/projects/newsflow.md) | An autonomous news and price-action trading engine with nightly AI-agent reviews | Python, FastAPI, Postgres, Railway · ~480 tests |
 | [Cut](docs/projects/cut-tracker.md) | An iPhone + Apple Watch training and diet tracker, offline-first, with an AI coach | Swift, SwiftUI, SwiftData, WatchConnectivity · ~160 tests |
-| [mac-assistant / Lexi](docs/projects/mac-assistant.md) | A local-AI Mac assistant: file Q&A, auto-filing, health jobs, storage cleaner | Python, launchd, Ollama, llama.cpp, Swift · 232 tests |
+| [mac-assistant / Lexi](docs/projects/mac-assistant.md) | A local-AI Mac assistant: file Q&A, auto-filing, mail triage, health jobs, storage cleaner | Python, launchd, Ollama, llama.cpp, Swift · 329 tests |
 | [Local AI](docs/local-ai.md) | 12B and 27B models on 24 GB, with an idle-only heavy-model switcher | llama.cpp, Ollama, MTP speculative decoding |
 | [Home server](docs/homeserver.md) | An old PC turned into a Debian + Docker server replacing Google Photos | Debian, Docker Compose, Immich, Tailscale |
 | [Home Assistant](docs/home-assistant.md) | A WebRTC-only Nest doorbell made into a native Apple Home video doorbell | HA, go2rtc (patched), HomeKit, YAML templates |
@@ -78,12 +78,14 @@ Click a project to expand it.
 <summary><b>mac-assistant / Lexi</b>: local-AI Mac assistant (Python · launchd · Ollama · llama.cpp · Swift)</summary>
 
 - **LLM tool calling:** a fixed tool set (Spotlight search, file read, move with consent), plus system prompts tuned so small models use their tools.
-- **Concurrency and resource management:** the heavy/light model supervisor uses file locks and demand registration, a 0.1 s preemption thread, and monitoring of memory pressure, swap, temperature and idle time (IOKit `HIDIdleTime`). It preempts in about 1.5 s.
+- **Concurrency and resource management:** the heavy/light model supervisor uses file locks and demand registration, a 0.1 s preemption thread, and monitoring of memory pressure, job progress, temperature and idle time (IOKit `HIDIdleTime`). It preempts in about 1.5 s, and makes room by politely closing an opt-in list of apps (`NSRunningApplication`, no Automation permission).
 - **macOS systems work:** launchd agents, Full Disk Access and Local Network permission quirks, a notifier written in Swift (UserNotifications with link opening on click), and an island/notch status integration.
 - **Secure local web UI:** a single-use token path, an exact Host check, Origin plus nonce checks on POST, a strict CSP, a pipe-based URL hand-off and expiry.
 - **Defensive file operations:** device and inode re-checks, symlink and mount detection, and "fail closed" when the owning app might be running.
 - **Home Assistant over WebSocket and REST:** nightly backups, safe-order updates and alert de-duplication.
-- **Testing:** 232 tests, with side-effecting calls guarded.
+- **Email triage pipeline:** IMAP polling with crash-safe cursors, rules before a local LLM, DMARC and lookalike checks against phishing, at-least-once delivery with per-channel retries, and replay validation on real mail before launch.
+- **Privacy-safe automation:** a GDPR request sender with template re-render checks, a recipient allowlist, an atomic send ledger and authenticated reply matching.
+- **Testing:** 329 tests, with side-effecting calls guarded.
 </details>
 
 <details>
@@ -142,6 +144,7 @@ Click a project to expand it.
 - **Multi-agent orchestration:** a persistent Claude ↔ Codex dialogue with session resume, read-only sandboxing, and live logs to Obsidian.
 - **Skill authoring:** reusable SKILL.md playbooks shared by two agents through symlinks, plus project-specific operating procedures (status, audits, reviews, change pipeline).
 - **Agent safety:** consent gates, treating untrusted content as data, least-privilege credentials, and secret-gated publishing (gitleaks over tree and history).
+- **Publishing gate:** this showcase updates itself after each push, but only through a fail-closed check of every outgoing file version, path, message and author, with 23 adversarial tests.
 - **Context engineering:** shared memory in Obsidian, ready-to-paste handover prompts, and HAR trimming for model context.
 - **Review process:** design reviews and code reviews repeated until approval, with regression tests for each finding.
 </details>

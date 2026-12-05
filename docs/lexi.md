@@ -8,7 +8,11 @@ Lexi started as a voice assistant (wake word, Whisper, Kokoro TTS). In practice 
 | **HA health** | nightly | A full Home Assistant backup to the Mac, then safe-order updates. It only notifies on problems. |
 | **Mac health** | every few minutes | Samples CPU, GPU, memory pressure, swap, disk and heat. It alerts on sustained drains or leaks (at most once every 6 h) and writes a daily report to the vault. |
 | **Storage cleaner** | daily | Finds reclaimable space (tool caches, Xcode data, unused models, old installers). It shows a local review page with nothing pre-ticked, and nothing is deleted until you tick items and press one button. |
-| **Heavy model switcher** | idle time | Runs queued jobs on the 27B local model only while the Mac is idle (see [Local AI](local-ai.md)). |
+| **Heavy model switcher** | while I'm away | Runs queued jobs on the 27B local model (see [Local AI](local-ai.md)). Before it starts, it closes its own browser and a short opt-in list of apps politely, never forcing anything, and leaves music or a call alone. |
+| **Mail watcher** | every 30 s | Pushes mail that needs me now to the Mac and phone, and collects the rest into an evening digest. |
+| **Pi-hole watcher** | every 15 min, plus nightly | Flags domains the home DNS blocker shouldn't block. |
+| **Data-removal requests** | nightly | Sends GDPR erasure requests to data brokers through a guarded sender, and reads authenticated replies. |
+| **Tidying** | always | Closes its own browser after 10 unused minutes, and restarts a leaky macOS helper when it passes a memory cap (it reached 2 GB). |
 | **Home control** | on demand | Turns plain-English requests into Home Assistant actions chosen from a fixed list. Alarms are status-only. |
 
 ## Storage cleaner safety
