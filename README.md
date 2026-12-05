@@ -33,6 +33,25 @@ flowchart LR
   DB -- Apple Home alerts --> Phone
 ```
 
+<!-- stats:start -->
+## Live stats
+*Updated 5 Dec 2026 13:56 UTC, three times a day, by Lexi.*
+
+| | |
+|---|---|
+| Tokens through Claude Code (main agent) | 2.24 billion since 17 Oct 2026 (33.54 million fresh in/out, the rest cached context) |
+| Tokens through Codex (reviewer) | 1.06 billion over 127 sessions since 17 Oct 2026 |
+| Claude ↔ Codex review threads | 27 (240 messages) |
+| Tokens through Gemma 12B (local, Lexi) | 0 (counting started 5 Dec 2026) |
+| Tokens through Qwen 27B (local, idle-time jobs) | 98,248 in 18 jobs, 23.6 tokens/s average |
+| Ads and trackers blocked by Pi-hole | 9,248 of 107,438 DNS lookups since 5 Dec 2026 |
+| Domains on the block list | 80,609 |
+| Photos and videos self-hosted (Immich) | 110,893 (93,237 photos, 17,656 videos, 405 GB) |
+| Home server uptime | 23 hours |
+| Emails triaged by Lexi | 2 (0 worth a notification) |
+| Data-removal requests sent to data brokers | 24 |
+<!-- stats:end -->
+
 ## Projects
 | Project | What it is | Built with |
 |---|---|---|
