@@ -48,7 +48,7 @@ The heavy model must never sit in memory while the Mac is in use. A small superv
 - Owns its server through a tagged process, so a model started by hand is never killed.
 
 ## The model swapper (for coding while I'm at the Mac)
-Coding agents use one OpenAI-compatible endpoint with three choices: "auto" (Qwen when it fits, else the 12B, sticky for a session), or either model by name. Picking Qwen by name never silently falls back: if it can't run, the agent gets an error saying why. Lexi's own requests still stop it within about 2 s, and the agent retries on the 12B. While Qwen is loaded, only critical pressure or sustained heavy swapping stops it, thresholds chosen from recorded sessions.
+Coding agents use one OpenAI-compatible endpoint with three choices: "auto" (Qwen when it fits, else the 12B, sticky for a session), or either model by name. Picking Qwen by name never silently falls back: if it can't run, the agent gets an error saying why. Live coding comes first: Lexi's background jobs (mail, the DNS-block reviewer, deal checks) wait for the session to end instead of stopping Qwen. They can tell a coding session is running and defer without counting it as a failure, so the mail worker keeps delivering rule-based alerts meanwhile. Requests I make myself still stop it within about 2 s, and the agent retries on the 12B. This came from a log: one 15-minute job was stopping every coding session because a backlog it couldn't clear kept it asking for the 12B. While Qwen is loaded, only critical pressure or sustained heavy swapping stops it, thresholds chosen from recorded sessions.
 
 **Five mock coding tasks, each checked automatically** (before the switch to Qwen 4, which did all five in 1.6 minutes):
 

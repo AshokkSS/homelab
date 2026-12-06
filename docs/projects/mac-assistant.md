@@ -13,7 +13,7 @@ It started as a local AI that keeps the Mac tidy and grew into **Lexi**, a backg
 | Project caretaker | Runs registered checks on my repos hourly in isolated git worktrees, attempts local-model repairs that need my approval to apply, and writes "where I left off" summaries when I'm idle. |
 | Lexi health jobs | Nightly Home Assistant backup and safe-order updates. Mac health sampling with quiet, de-duplicated alerts and a daily report to Obsidian. |
 | Heavy/light switcher | Runs a heavy local model (Qwen 4 35B-A3B) while I'm away and preempts it in about 1.5 s. It judges memory by pressure and the model's own progress rather than swap, and makes room first by closing a short opt-in list of apps politely. |
-| Model swapper | One local OpenAI-compatible endpoint for coding agents. It serves Qwen 4 while I'm at the Mac when it fits, otherwise the 12B, and Lexi's own requests still come first. Agents can pick "auto", Qwen or the 12B by name. |
+| Model swapper | One local OpenAI-compatible endpoint for coding agents. It serves Qwen 4 while I'm at the Mac when it fits, otherwise the 12B, and live coding takes priority over Lexi's background jobs, which defer until the session ends. Agents can pick "auto", Qwen or the 12B by name. |
 | Mail watcher | Reads Gmail read-only every 30 s and pushes only what needs me: replies in threads I wrote in and time-sensitive updates. Rules go first, then the local 12B model. Sender-authentication and lookalike checks keep phishing out of pushes, and the rest waits for an evening digest. |
 | Pi-hole watcher | Reviews what the home DNS blocker blocks and flags domains that sites actually need (payments, checkout redirects), using rules, the local model, and a nightly second opinion from Claude with no tools. |
 | Data-removal requests | Sends UK GDPR erasure requests to data brokers through a guarded sender and tracks the replies. |
@@ -23,7 +23,7 @@ It started as a local AI that keeps the Mac tidy and grew into **Lexi**, a backg
 | Lexi.app | A tiny Swift app for notifications that open links when clicked, and a status pill in the notch. |
 
 ## How it was built
-- **412 tests.** Side-effecting paths (sending, deleting, launchd) are guarded in tests, after an early incident where a test reached a real send path through a default argument.
+- **429 tests.** Side-effecting paths (sending, deleting, launchd) are guarded in tests, after an early incident where a test reached a real send path through a default argument.
 - **Every big feature had a Codex design review and then code review until approved:** the model swapper took 4 design rounds and 4 code rounds, the switcher 5, the storage cleaner 4, the deals monitor 6, the data-removal sender 3, and the mail watcher a design review plus 6 rounds.
 - **The switcher's design** shows the care involved:
   - inference demand is registered under a lock before the model loads;
@@ -39,6 +39,7 @@ It started as a local AI that keeps the Mac tidy and grew into **Lexi**, a backg
   - every path is re-checked just before acting.
 
 ## Recent work, in more detail
+- **Priorities between people and background jobs.** Every request for the shared model is now tagged as mine or as a scheduled job. A coding session gives way only to mine. Jobs that must keep running (mail) get an immediate "busy" answer and try later, never blocking, and a starting session gets the model before queued jobs. Codex review took three rounds, catching a voice-request misclassification and two ways mail could still block.
 - **Replacing the heavy model after a measured benchmark.** Seven builds were compared on speed, five mock agent tasks and three real bugs given as symptom-only briefs with hidden checks ([details](../local-ai.md)). Qwen 4 35B-A3B at 2-bit won: about 80 tok/s against 19.5 for the 27B, with the same or better bug-fix rate. Both the idle-time jobs and the coding endpoint moved to it, on a llama.cpp built from source for its lazy-loaded lookup table and MTP head, and the memory rules were reset to its measured size.
 - **Running a 27B model next to everyday apps on 24 GB.** The first version stopped the model whenever swap grew, so it rarely ran while apps were left open. Now:
   - it starts if the model fits beside what macOS can't page out;
