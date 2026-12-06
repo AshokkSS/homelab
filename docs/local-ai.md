@@ -4,7 +4,7 @@
 | Role | Model | Runtime | Why |
 |---|---|---|---|
 | Always-on router and quick answers | Gemma 4 12B QAT (7.2 GB) | Ollama | Small enough to stay loaded next to normal apps, and it has vision. |
-| Heavy jobs and private coding | Qwen3.8-27B "Fable" MTP, IQ2_M (12.1 GB), 32k context | llama.cpp | The strongest model that fits beside everyday apps. MTP speculative decoding gives about 22 tok/s on this Mac. Moved from 3-bit to 2-bit after measuring (below). |
+| Heavy jobs and private coding | Qwen 4 35B-A3B (mixture of experts, ~3B active per token), unsloth 2-bit (11.9 GB core), 32k context | llama.cpp, built from source | Won a benchmark of seven builds on this Mac (below): about 80 tok/s, against 19.5 for the 27B it replaced. Until December 2026 this was Qwen3.8-27B "Fable" MTP at 2-bit. |
 | Main agent and reviewer | Claude Code + Codex | cloud | For hard, multi-step reasoning. |
 
 ## Memory budget
@@ -21,19 +21,36 @@
 
 The 3-bit build did more, but kept the Mac at warning pressure and wrote four times as much swap, so the 2-bit build is the default. A 16k context was too small for an agent on a real repo (it ran out after reading a 400-line file), so both models now use 32k.
 
+## Choosing the heavy model: a seven-build benchmark (December 2026)
+Qwen 4 35B-A3B is a mixture-of-experts model: 35B parameters, but only about 3B are read per token, so it's fast as long as it fits. Two of its parts matter on a 24 GB Mac: an 11.5 GB per-token lookup table (the "Engram") that llama.cpp's lazy mode leaves on the SSD and reads on demand, and a small multi-token-prediction (MTP) head used for speculative decoding.
+
+**Method.** The Mac was emptied first. Speed: a baseline with default flags, then one change at a time on three fixed prompts (code, prose, list) plus a 12k-token prompt-reading test; any run that swapped 50 MB or more didn't count. Then five mock agent tasks, and three real bugs from this repo given as symptom-only briefs (no fix described), each checked by hidden tests the model never saw, repeated three times for the top builds. Codex reviewed the method and conclusions afterwards; the wording below follows its corrections.
+
+| Model (best valid setup) | tok/s | Agent tasks | Bug fixes fully correct |
+|---|---|---|---|
+| **Qwen 4, 2-bit IQ2_XXS (chosen)** | **80** | 5/5, 1.6 min | 5 of 9 (6 of 9 at 64k context) |
+| Qwen 4, 2-bit IQ2_M | 76 | 5/5 | 6 of 9, within noise, but 3 GB more memory |
+| Qwen 4, 3-bit IQ3_XXS | 63 (only fits with 2 expert layers on the CPU) | 5/5 | 1 of 3 |
+| Qwen 4, an uncensored fine-tune | 71 | 5/5 | 1 of 3 |
+| Qwen3.8-27B, 3-bit / 2-bit (the previous default) | 21 / 19.5 | 5/5, 7 min | 1 of 3 / 2 of 6 |
+
+**What moved the speed from 62 to 80 tok/s**, each kept only if it won: one server slot instead of four (the default swapped), lazy Engram, the MTP head quantised to 4-bit, drafting 2 tokens ahead instead of 3, an 8-bit KV cache, and bigger prompt batches. Things that didn't help: more CPU threads, a 4-bit KV cache, and a lower sampling temperature (same 5 of 9).
+
+**Lessons.** The limit on this Mac is the 20 GB the GPU may use, not speed. "Thinking" mode had to be off for agent work: with it on, the model deliberated and fixed none of the three bugs. Repeating the bug tasks mattered: a single run put the same build anywhere from 1 to 3 of 3. And memory under real agent load (agent, git worktree and test runs) was tighter than any speed test showed, which is why the smaller 2-bit build won.
+
 ## The heavy/light switcher
-The 27B model must never sit in memory while the Mac is in use. A small supervisor:
+The heavy model must never sit in memory while the Mac is in use. A small supervisor:
 - Starts it only after **20 minutes with no keyboard or mouse input**, and only if the model fits beside the memory macOS can't page out (idle apps may be swapped while I'm away).
 - **Stops it within about 1.5 s** when input arrives, a light-model request needs the memory, the Mac heats up, or memory pressure turns critical. Under warning-level pressure it keeps going while it's still making progress: generating and reading the prompt are judged separately, and every job has a hard time limit.
 - Quick light-model requests (mail, voice) only pause it for 3 minutes. Mail that needs the light model waits up to 3 minutes for it, so the two share the Mac.
-- Measured under these rules with everyday apps open: 24–25 tokens/s, with about 87% of speculative drafts accepted.
+- Measured under these rules with everyday apps open (with the earlier 27B): 24–25 tokens/s, with about 87% of speculative drafts accepted.
 - Runs a job queue with retries, where interruptions don't count as failures. Jobs simply wait for the next idle window.
 - Owns its server through a tagged process, so a model started by hand is never killed.
 
 ## The model swapper (for coding while I'm at the Mac)
-Coding agents use one OpenAI-compatible endpoint with three choices: "auto" (the 27B when it fits, else the 12B, sticky for a session), or either model by name. Picking the 27B by name never silently falls back: if it can't run, the agent gets an error saying why. Lexi's own requests still stop it within about 2 s, and the agent retries on the 12B. While the 27B is loaded, only critical pressure or sustained heavy swapping stops it, thresholds chosen from recorded sessions.
+Coding agents use one OpenAI-compatible endpoint with three choices: "auto" (Qwen when it fits, else the 12B, sticky for a session), or either model by name. Picking Qwen by name never silently falls back: if it can't run, the agent gets an error saying why. Lexi's own requests still stop it within about 2 s, and the agent retries on the 12B. While Qwen is loaded, only critical pressure or sustained heavy swapping stops it, thresholds chosen from recorded sessions.
 
-**Five mock coding tasks, each checked automatically:**
+**Five mock coding tasks, each checked automatically** (before the switch to Qwen 4, which did all five in 1.6 minutes):
 
 | | 27B (2-bit) | 12B |
 |---|---|---|

@@ -31,7 +31,7 @@ flowchart LR
   subgraph Mac["Mac mini (M5 Pro, 24 GB)"]
     CC[Claude Code<br/>main agent] <--> CX[Codex<br/>reviewer]
     LX[Lexi<br/>background assistant]
-    LM[Local models<br/>Gemma 12B · Qwen 27B]
+    LM[Local models<br/>Gemma 12B · Qwen 4 35B-A3B]
     OB[(Obsidian vault<br/>shared memory)]
     CC --- OB
     CX --- OB
@@ -58,8 +58,8 @@ flowchart LR
 |---|---|---|
 | [Newsflow](docs/projects/newsflow.md) | An autonomous news and price-action trading engine with nightly AI-agent reviews | Python, FastAPI, Postgres, Railway · ~480 tests |
 | [Cut](docs/projects/cut-tracker.md) | An iPhone + Apple Watch training and diet tracker, offline-first, with an AI coach | Swift, SwiftUI, SwiftData, WatchConnectivity · ~160 tests |
-| [mac-assistant / Lexi](docs/projects/mac-assistant.md) | A local-AI Mac assistant: file Q&A, auto-filing, mail triage, health jobs, storage cleaner | Python, launchd, Ollama, llama.cpp, Swift · 412 tests |
-| [Local AI](docs/local-ai.md) | 12B and 27B models on 24 GB: an idle-time switcher, and a model swapper for coding agents tuned on measured sessions | llama.cpp, Ollama, MTP speculative decoding |
+| [mac-assistant / Lexi](docs/projects/mac-assistant.md) | A local-AI Mac assistant: file Q&A, auto-filing, mail triage, health jobs, storage cleaner | Python, launchd, Ollama, llama.cpp, Swift · 413 tests |
+| [Local AI](docs/local-ai.md) | A 12B model and a 35B mixture-of-experts model on 24 GB, chosen by a seven-build benchmark: an idle-time switcher, and a model swapper for coding agents | llama.cpp, Ollama, MTP speculative decoding |
 | [Home server](docs/homeserver.md) | An old PC turned into a Debian + Docker server replacing Google Photos | Debian, Docker Compose, Immich, Tailscale |
 | [Home Assistant](docs/home-assistant.md) | A WebRTC-only Nest doorbell made into a native Apple Home video doorbell | HA, go2rtc (patched), HomeKit, YAML templates |
 | [OrderManager](docs/projects/ordermanager.md) | A multi-user web app that tracks online orders from mailbox emails and carrier tracking | Python, Flask, Postgres, HTMX, Railway · 588 tests |
@@ -113,10 +113,10 @@ Click a project to expand it.
 <summary><b>Local AI</b>: on-device models on 24 GB (llama.cpp · Ollama · GGUF)</summary>
 
 - **Model selection under hard memory limits:** weights plus KV-cache budgeting, and choosing quantisation (IQ3_M vs IQ4_XS) by measured quality and speed.
-- **Inference tuning:** MTP speculative decoding (about 21 tok/s and ~65% draft acceptance, measured at setup on this Mac), flash attention, and context-length trade-offs.
+- **Inference tuning:** one-change-at-a-time tuning of a mixture-of-experts model from 62 to 80 tok/s: MTP speculative decoding with a re-quantised draft head, a lazily loaded lookup table kept on the SSD, KV-cache quantisation and batch sizes, with swapping runs excluded.
 - **Serving:** OpenAI-compatible llama-server endpoints used by aider and by the assistant.
-- **Resource-aware serving:** one endpoint that swaps between a 27B and a 12B model by measured memory headroom, with stop rules tuned from recorded pressure and swap data.
-- **Evaluation:** 3-bit vs 2-bit on a real multi-turn task, three models on the same agent task, and five automatically checked mock coding tasks comparing the 27B and 12B on correctness, time and malformed tool calls.
+- **Resource-aware serving:** one endpoint that swaps between a 35B mixture-of-experts model and a 12B model by measured memory headroom, with stop rules tuned from recorded pressure and swap data.
+- **Evaluation:** 3-bit vs 2-bit on a real multi-turn task, three models on the same agent task, five automatically checked mock coding tasks comparing the 27B and 12B on correctness, time and malformed tool calls, and a seven-build benchmark with repeated, hidden-checked bug fixes from symptom-only briefs, reviewed by Codex.
 </details>
 
 <details>
