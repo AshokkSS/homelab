@@ -62,6 +62,7 @@ flowchart LR
 | [Local AI](docs/local-ai.md) | 12B and 27B models on 24 GB: an idle-time switcher, and a model swapper for coding agents tuned on measured sessions | llama.cpp, Ollama, MTP speculative decoding |
 | [Home server](docs/homeserver.md) | An old PC turned into a Debian + Docker server replacing Google Photos | Debian, Docker Compose, Immich, Tailscale |
 | [Home Assistant](docs/home-assistant.md) | A WebRTC-only Nest doorbell made into a native Apple Home video doorbell | HA, go2rtc (patched), HomeKit, YAML templates |
+| [OrderManager](docs/projects/ordermanager.md) | A multi-user web app that tracks online orders from mailbox emails and carrier tracking | Python, Flask, Postgres, HTMX, Railway · 584 tests |
 | [Trackers research](docs/projects/trackers-research.md) | A parcel-tracking client and browser-telemetry research | Python, Node, HAR analysis via MCP · 232 tests |
 | [Cashback extension](docs/projects/cs-extension.md) | A Chrome extension that routes shopping trips through cashback links automatically | Manifest V3 · 24 tests |
 | [Agent workflow](docs/agent-workflow.md) and [dotfiles](docs/projects/dotfiles.md) | The Claude Code + Codex setup, shared skills, and the Mac setup | Skills, MCP, Obsidian |
@@ -138,6 +139,16 @@ Click a project to expand it.
 - **Media pipelines:** ffmpeg stills and GIFs, stream warm-up, and handling a low-resolution first IDR frame.
 - **Front-end theming:** a custom theme with card-mod, translucent cards and backdrop blur.
 - **Ops:** export through an allowlist with automatic redaction, and nightly backups with safe-order updates.
+</details>
+
+<details>
+<summary><b>OrderManager</b>: order tracking from email (Python · Flask · SQLAlchemy · Postgres · HTMX)</summary>
+
+- **Parsing messy input:** one parser per retailer behind a registry, pinned by golden-file tests on real email layouts.
+- **Multi-user web security:** per-user scoping, encrypted mailbox credentials, CSRF, an enforced CSP, sign-in throttling and CSV formula escaping.
+- **Concurrency:** independent pollers with leases, row locks on status changes, and versioned orders for cheap live refresh.
+- **CI/CD:** tests and headless browser checks gate the deploy image, and pushes are scanned for secrets. 584 tests.
+- **Cloud + local AI:** some tests were delegated to a local 27B model under Claude's brief and review, with Codex approving before commit.
 </details>
 
 <details>
