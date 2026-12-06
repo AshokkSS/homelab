@@ -12,9 +12,9 @@ Online orders from several retailers arrive as a stream of emails: confirmation,
 - **Split shipments:** an order counts as delivered only when every parcel has arrived.
 
 ## How it was built
-Built with Claude Code and reviewed by Codex, slice by slice. CI runs the test suite and headless browser checks before the deploy image is built, and pushes are scanned for committed secrets. The suite has **584 tests** (581 passed, 3 skipped on the last run).
+Built with Claude Code and reviewed by Codex, slice by slice. CI runs the test suite and headless browser checks before the deploy image is built, and pushes are scanned for committed secrets. The suite has **588 tests** (585 passed, 3 skipped on the last run).
 
-Some of the newer tests were written by a **local 27B model**. Claude picks a narrow task (tests for named helper functions) and writes a precise brief, checking the expected values against the real code first. The local model writes the tests in an isolated git worktree, and Claude reviews and tightens them. It also deliberately breaks the code to confirm the tests catch it, and Codex approves before anything is committed. See [Local AI](../local-ai.md).
+Some newer work was done by a **local 27B model**: tests for the Orders page helpers, and a bug fix. The bug was that "Today / Yesterday" labels counted 24-hour periods instead of UK calendar days, BST included. Claude picks a narrow task and writes a precise brief, checking the expected values against the real code first; for the bug, that includes cases the old code fails. The local model does the work in an isolated git worktree. Claude reviews it, checks that the tests fail on the old or deliberately broken code, and Codex approves before anything is committed. See [Local AI](../local-ai.md).
 
 ## What it shows
 Turning messy, retailer-specific email into reliable structured data. A multi-user web app hardened for hosting. Background workers that recover on their own. And a working division of labour between cloud and local AI models.
