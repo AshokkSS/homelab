@@ -10,7 +10,7 @@ It started as a local AI that keeps the Mac tidy and grew into **Lexi**, a backg
 | `ai` command | Chat with a local model that can search (Spotlight), read, list, open and, with your OK, move files. "How much was my last energy bill?" reads the PDF and answers. |
 | Downloads organiser | Sorts new downloads by type the moment they land, and bins old installers. |
 | Document filer | Reads documents and files them as `Documents/Personal/<Category>/<YYYY-MM> <Title>` using the local model. |
-| Project caretaker | Runs registered checks on my repos hourly in isolated git worktrees, attempts local-model repairs that need my approval to apply, and writes "where I left off" summaries when I'm idle. |
+| Project caretaker | Runs registered checks on my repos hourly in isolated git worktrees, attempts local-model repairs that need my approval to apply, and writes "where I left off" summaries when I'm idle. Checks that only time out (always when the Mac was deep in swap, never broken code) are re-run 15 min later and only flagged after three in a row. |
 | Lexi health jobs | Nightly Home Assistant backup and safe-order updates. Mac health sampling with quiet, de-duplicated alerts and a daily report to Obsidian. |
 | Heavy/light switcher | Runs a heavy local model (Qwen 4 35B-A3B) while I'm away and preempts it in about 1.5 s. It judges memory by pressure and the model's own progress rather than swap, and makes room first by closing a short opt-in list of apps politely. |
 | Model swapper | One local OpenAI-compatible endpoint for coding agents. It serves Qwen 4 while I'm at the Mac when it fits, otherwise the 12B, and live coding takes priority over Lexi's background jobs, which defer until the session ends. Agents can pick "auto", Qwen or the 12B by name. |
