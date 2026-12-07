@@ -184,10 +184,10 @@ Click a project to expand it.
 </details>
 
 <details>
-<summary><b>RimZ rooms</b>: an agent control room (tmux · Python · Rust patch)</summary>
+<summary><b>RimZ rooms</b>: an agent control room (tmux · Python · Rust patches)</summary>
 
 - **Observability for agents:** live views built from Claude Code, Codex and local-model session logs, a model-call journal, Git and launchd, all read-only.
-- **Upstream patching:** a small change to an open-source Rust dashboard so a local model shows up like a hosted one, kept as a patch on a pinned upstream commit.
+- **Upstream patching:** small changes to an open-source Rust dashboard (a local model shows up like a hosted one; per-provider sidebar pets), kept as a patch series on a pinned upstream commit.
 - **Terminal UI:** truecolor views, a shared theme across RimZ, Ghostty and tmux, and a one-window, three-room layout.
 </details>
 
