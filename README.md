@@ -65,6 +65,7 @@ flowchart LR
 | [OrderManager](docs/projects/ordermanager.md) | A multi-user web app that tracks online orders from mailbox emails and carrier tracking | Python, Flask, Postgres, HTMX, Railway · 588 tests |
 | [Trackers research](docs/projects/trackers-research.md) | A parcel-tracking client and browser-telemetry research | Python, Node, HAR analysis via MCP · 232 tests |
 | [Cashback extension](docs/projects/cs-extension.md) | A Chrome extension that routes shopping trips through cashback links automatically | Manifest V3 · 24 tests |
+| [RimZ rooms](docs/projects/rimz-rooms.md) | One window showing every AI agent at work, live: Claude, Codex, the local model and unattended runs | RimZ (patched), tmux, Ghostty, Python |
 | [Agent workflow](docs/agent-workflow.md) and [dotfiles](docs/projects/dotfiles.md) | The Claude Code + Codex setup, shared skills, and the Mac setup | Skills, MCP, Obsidian |
 | [Lexi in detail](docs/lexi.md) | The background jobs: HA health, Mac health, storage cleaner | — |
 
@@ -179,6 +180,14 @@ Click a project to expand it.
 - **Publishing gate:** this showcase updates itself after each push, but only through a fail-closed check of every outgoing file version, path, message and author, with 23 adversarial tests.
 - **Context engineering:** shared memory in Obsidian, ready-to-paste handover prompts, and HAR trimming for model context.
 - **Review process:** design reviews and code reviews repeated until approval, with regression tests for each finding.
+</details>
+
+<details>
+<summary><b>RimZ rooms</b>: an agent control room (tmux · Python · Rust patch)</summary>
+
+- **Observability for agents:** live views built from Claude Code, Codex and local-model session logs, a model-call journal, Git and launchd, all read-only.
+- **Upstream patching:** a small change to an open-source Rust dashboard so a local model shows up like a hosted one, kept as a patch on a pinned upstream commit.
+- **Terminal UI:** truecolor views, a shared theme across RimZ, Ghostty and tmux, and a one-window, three-room layout.
 </details>
 
 <details>
