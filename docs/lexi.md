@@ -24,4 +24,5 @@ Lexi started as a voice assistant (wake word, Whisper, Kokoro TTS). In practice 
 ## Design rules
 - Confirm before anything outward-facing. Message drafts are read back and need an explicit "send it".
 - Incoming messages and scraped pages are untrusted input to the model.
+- Every model call is journaled locally: which job asked, which model, a short capped preview of the question and answer, tokens and time. The journal is a private, size-capped file, and a terminal dashboard shows it live, so it's always visible what the assistant is asking AI and why.
 - The bigger features went through the design review → build → Codex review loop until it was approved.
