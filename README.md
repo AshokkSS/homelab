@@ -58,7 +58,7 @@ flowchart LR
 |---|---|---|
 | [Newsflow](docs/projects/newsflow.md) | An autonomous news and price-action trading engine with nightly AI-agent reviews | Python, FastAPI, Postgres, Railway · ~480 tests |
 | [Cut](docs/projects/cut-tracker.md) | An iPhone + Apple Watch training and diet tracker, offline-first, with an AI coach | Swift, SwiftUI, SwiftData, WatchConnectivity · ~160 tests |
-| [mac-assistant / Lexi](docs/projects/mac-assistant.md) | A local-AI Mac assistant: file Q&A, auto-filing, mail triage, health jobs, live-service alerts, storage cleaner | Python, launchd, Ollama, llama.cpp, Swift · 461 tests |
+| [mac-assistant / Lexi](docs/projects/mac-assistant.md) | A local-AI Mac assistant: file Q&A, auto-filing, mail triage, health jobs, live-service alerts, storage cleaner | Python, launchd, Ollama, llama.cpp, Swift · 519 tests |
 | [Local AI](docs/local-ai.md) | A 12B model and a 35B mixture-of-experts model on 24 GB, chosen by a seven-build benchmark: an idle-time switcher, and a model swapper for coding agents | llama.cpp, Ollama, MTP speculative decoding |
 | [Home server](docs/homeserver.md) | An old PC turned into a Debian + Docker server replacing Google Photos | Debian, Docker Compose, Immich, Tailscale |
 | [Home Assistant](docs/home-assistant.md) | A WebRTC-only Nest doorbell made into a native Apple Home video doorbell | HA, go2rtc (patched), HomeKit, YAML templates |
@@ -108,7 +108,7 @@ Click a project to expand it.
 - **Email triage pipeline:** IMAP polling with crash-safe cursors, rules before a local LLM, DMARC and lookalike checks against phishing, at-least-once delivery with per-channel retries, and replay validation on real mail before launch.
 - **Privacy-safe automation:** a GDPR request sender with template re-render checks, a recipient allowlist, an atomic send ledger and authenticated reply matching.
 - **Production monitoring:** live-service probes with consecutive-failure thresholds, reminder and recovery alerts, escalation when the monitor itself can't see, retried delivery, and a state file that survives corruption.
-- **Testing:** 461 tests, with side-effecting calls guarded and a tracer that proves no test touches the live assistant.
+- **Testing:** 519 tests, with side-effecting calls guarded and a tracer that proves no test touches the live assistant.
 </details>
 
 <details>
