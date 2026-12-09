@@ -16,6 +16,15 @@ An old desktop (i5-3330, 16 GB RAM, GTX 750 Ti) given a second life as a home se
 | **Tailscale** | Private remote access: the apps are reached through the VPN, not opened to the internet. |
 | **avahi** | `homeserver.local` keeps working when DHCP hands out a new address. |
 | **smartd + ntfy** | Regular disk self-tests; failures and overheating send a push to the phone. |
+| **Pi-hole** | Network-wide ad and tracker blocking for the whole house, with an allow-list so shopping links still work. |
+| **Homelable** | A live, auto-discovered map of every device on the home network. |
+
+## Taking load off the Mac
+The Mac mini's memory is mostly needed for the local AI model, so always-on services that don't need a Mac moved to the server. One example is the network map, which used to run in a Docker VM on the Mac.
+- **Least privilege for a network scanner:** the map's scanner needs to see the LAN directly, including device MAC addresses. So it runs on host networking with every Linux capability dropped except raw sockets. Its API is firewalled so that only its own containers, on a dedicated Docker bridge, can reach it.
+- **Read-only by default:** containers mount their code and settings read-only, with only the folders and files that must change mounted writable. Mounts refuse to start if the source is missing, instead of quietly writing to the wrong disk.
+- **Updates that can be rolled back:** before an update, a script records the exact registry digest of every running image and checks that each one can still be pulled. New images are pulled while the old ones keep running. The database is snapshotted with SQLite's backup API, including anything still in the write-ahead log, and checked before the switch. If the snapshot fails, the old version starts again.
+- **Reviewed before commit:** every change went through rounds of review by a second AI agent (Codex), seven for this move, and was only committed once it approved. Each finding was fixed and re-tested live on the server.
 
 ## Small automations around Immich
 - A 15-minute systemd timer adds every new upload (phone backup or Google Takeout import) to a "Photo Backup" album, through the Immich API.

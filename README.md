@@ -42,6 +42,8 @@ flowchart LR
     IM[Immich<br/>photos]
     SMB[Samba share]
     SM[SMART alerts]
+    PH[Pi-hole]
+    HL[Homelable<br/>network map]
   end
   subgraph HA["Home Assistant (Raspberry Pi)"]
     DB[Nest doorbell → go2rtc → HomeKit]
@@ -60,7 +62,7 @@ flowchart LR
 | [Cut](docs/projects/cut-tracker.md) | An iPhone + Apple Watch training and diet tracker, offline-first, with an AI coach | Swift, SwiftUI, SwiftData, WatchConnectivity · ~160 tests |
 | [mac-assistant / Lexi](docs/projects/mac-assistant.md) | A local-AI Mac assistant: file Q&A, auto-filing, mail triage, health jobs, live-service alerts, storage cleaner | Python, launchd, Ollama, llama.cpp, Swift · 524 tests |
 | [Local AI](docs/local-ai.md) | A 12B model and a 35B mixture-of-experts model on 24 GB, chosen by a seven-build benchmark: an idle-time switcher, and a model swapper for coding agents | llama.cpp, Ollama, MTP speculative decoding |
-| [Home server](docs/homeserver.md) | An old PC turned into a Debian + Docker server replacing Google Photos | Debian, Docker Compose, Immich, Tailscale |
+| [Home server](docs/homeserver.md) | An old PC turned into a Debian + Docker server replacing Google Photos | Debian, Docker Compose, Immich, Pi-hole, Tailscale |
 | [Home Assistant](docs/home-assistant.md) | A WebRTC-only Nest doorbell made into a native Apple Home video doorbell | HA, go2rtc (patched), HomeKit, YAML templates |
 | [OrderManager](docs/projects/ordermanager.md) | A multi-user web app that tracks online orders from mailbox emails and carrier tracking | Python, Flask, Postgres, HTMX, Railway · 588 tests |
 | [Trackers research](docs/projects/trackers-research.md) | A parcel-tracking client and browser-telemetry research | Python, Node, HAR analysis via MCP · 232 tests |
@@ -130,6 +132,7 @@ Click a project to expand it.
 - **Containers:** Immich (server, ML, Postgres with vector search, Valkey), compose overrides and an external library mounted read-only.
 - **Automation through APIs:** Immich REST scripts, systemd user timers, and a SMART monitor with push alerts.
 - **Config as code:** a git repo per server with a deploy key, and secrets kept out of git.
+- **Container hardening and safe updates:** dropped Linux capabilities, a firewalled Docker bridge, read-only mounts, digest-recorded rollbacks and validated SQLite snapshots. Services moved here from the Mac to free its memory for the local AI.
 </details>
 
 <details>
