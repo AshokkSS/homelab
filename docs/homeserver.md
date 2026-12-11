@@ -26,6 +26,13 @@ The Mac mini's memory is mostly needed for the local AI model, so always-on serv
 - **Updates that can be rolled back:** before an update, a script records the exact registry digest of every running image and checks that each one can still be pulled. New images are pulled while the old ones keep running. The database is snapshotted with SQLite's backup API, including anything still in the write-ahead log, and checked before the switch. If the snapshot fails, the old version starts again.
 - **Reviewed before commit:** every change went through rounds of review by a second AI agent (Codex), seven for this move, and was only committed once it approved. Each finding was fixed and re-tested live on the server.
 
+## Camera clip archive
+Home Assistant now copies each new clip from the Blink doorbell camera to the server, and only deletes it from Blink's cloud once the server has proved it holds a good copy.
+- **A narrow door in:** Home Assistant logs in with an SSH key that can do exactly one thing: run a small receiver script that accepts two commands, "store this clip" and "confirm this clip". It has no shell, and the key only works from Home Assistant's own address.
+- **Proof before delete:** the receiver decodes the video before keeping it (almost every frame must decode, and the length must match what Blink reports). It writes through a temporary file, flushes it to disk, and answers with the file's size and SHA-256 hash. Home Assistant deletes from Blink only after a fresh "confirm" matches.
+- **Never overwrites:** a name that already exists is either the same bytes (fine) or a refusal. The clips live in their own folder tree, away from the photo library, and the network share for them is read-only.
+- **Tested on the server:** a script runs the receiver against real and deliberately damaged clips (17 cases, all passing).
+
 ## Small automations around Immich
 - A 15-minute systemd timer adds every new upload (phone backup or Google Takeout import) to a "Photo Backup" album, through the Immich API.
 - A one-off job waited for a 156 GB copy to finish, scanned it as an external library, and sorted it into albums by source folder.

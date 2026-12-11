@@ -132,6 +132,7 @@ Click a project to expand it.
 - **Containers:** Immich (server, ML, Postgres with vector search, Valkey), compose overrides and an external library mounted read-only.
 - **Automation through APIs:** Immich REST scripts, systemd user timers, and a SMART monitor with push alerts.
 - **Config as code:** a git repo per server with a deploy key, and secrets kept out of git.
+- **Verified hand-offs:** a forced-command SSH receiver that decodes and hashes each camera clip before the cloud copy may be deleted.
 - **Container hardening and safe updates:** dropped Linux capabilities, a firewalled Docker bridge, read-only mounts, digest-recorded rollbacks and validated SQLite snapshots. Services moved here from the Mac to free its memory for the local AI.
 </details>
 
