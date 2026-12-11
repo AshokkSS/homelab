@@ -21,6 +21,14 @@ flowchart LR
 - **Battery friendly:** dashboards show the live stream only for 30 s after a ring, and a still picture the rest of the time.
 - **Snapshots:** a shell script holds the stream open briefly so the Home app joins a warm stream, and saves the first full-resolution frame (Nest starts at a low resolution).
 
+## Interactive house card
+The main dashboard card is a painted picture of the house, by day or by night from the sun's position. Each lit room is a separate overlay layer, generated with Python/Pillow from pixel-aligned "lights on" and "lights off" renders using a soft difference mask.
+- **Tap a window to switch that room's light.** The picture changes at once (optimistic UI). Home Assistant's report only replaces the wish once it is newer than the state the request was sent against. There is one request in flight per light, the latest tap wins, and a stalled request times out instead of blocking.
+- **Hold a window** for the light's full controls. Gestures are tracked across the whole window, so a drag, a second finger or sliding off the window cancels the press. Windows are also reachable by keyboard.
+- **The loft glow takes the RGB light's colour** through an SVG colour matrix, with a row of colour chips. A container query keeps the chips off every window at any card width.
+- **The front door is drawn open** while its contact sensor is open, and the cars on the drive come from the Blink driveway detection. Spots for the Blink camera and the doorbell open their views and pulse on motion or a ring.
+- Codex reviewed it over five rounds. It is covered by 80 checks in the browser against a Home Assistant-like fake.
+
 ## Glasshouse theme
 A custom dark and light theme: a CSS-gradient backdrop, translucent cards with backdrop blur (card-mod), a green accent and pastel "on" states, styled for Mushroom and Bubble cards.
 

@@ -63,7 +63,7 @@ flowchart LR
 | [mac-assistant / Lexi](docs/projects/mac-assistant.md) | A local-AI Mac assistant: file Q&A, auto-filing, mail triage, health jobs, live-service alerts, storage cleaner | Python, launchd, Ollama, llama.cpp, Swift · 524 tests |
 | [Local AI](docs/local-ai.md) | A 12B model and a 35B mixture-of-experts model on 24 GB, chosen by a seven-build benchmark: an idle-time switcher, and a model swapper for coding agents | llama.cpp, Ollama, MTP speculative decoding |
 | [Home server](docs/homeserver.md) | An old PC turned into a Debian + Docker server replacing Google Photos | Debian, Docker Compose, Immich, Pi-hole, Tailscale |
-| [Home Assistant](docs/home-assistant.md) | A WebRTC-only Nest doorbell made into a native Apple Home video doorbell | HA, go2rtc (patched), HomeKit, YAML templates |
+| [Home Assistant](docs/home-assistant.md) | A WebRTC-only Nest doorbell made into a native Apple Home video doorbell, and a tappable house picture that switches lights | HA, go2rtc (patched), HomeKit, YAML templates |
 | [OrderManager](docs/projects/ordermanager.md) | A multi-user web app that tracks online orders from mailbox emails and carrier tracking | Python, Flask, Postgres, HTMX, Railway · 588 tests |
 | [Trackers research](docs/projects/trackers-research.md) | A parcel-tracking client and browser-telemetry research | Python, Node, HAR analysis via MCP · 232 tests |
 | [Cashback extension](docs/projects/cs-extension.md) | A Chrome extension that routes shopping trips through cashback links automatically | Manifest V3 · 24 tests |
@@ -142,6 +142,7 @@ Click a project to expand it.
 - **Upstream debugging in Go:** found and patched a go2rtc WebRTC receiver bug where the first viewer got an empty track, and shipped it as a local add-on.
 - **State machines in templates:** trigger-based template sensors with a quiet period, source arbitration (doorbell vs Blink while charging) and attributes used as state.
 - **Media pipelines:** ffmpeg stills and GIFs, stream warm-up, and handling a low-resolution first IDR frame.
+- **Custom Lovelace card (vanilla JS, SVG):** an interactive house picture with optimistic light control, per-light request ordering, robust touch gestures, container queries and accessibility, plus image layers built with Pillow.
 - **Front-end theming:** a custom theme with card-mod, translucent cards and backdrop blur.
 - **Ops:** export through an allowlist with automatic redaction, and nightly backups with safe-order updates.
 </details>
