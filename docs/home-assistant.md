@@ -30,11 +30,12 @@ The main dashboard card is a painted picture of the house, by day or by night fr
 - Codex reviewed it over five rounds. It is covered by 80 checks in the browser against a Home Assistant-like fake.
 
 ## Recent motion under the camera view
-The Blink camera's live view now lists recent motion underneath it, like the Blink app: one tile per event with a picture, the time and how long it lasted. Tapping a tile plays a short video of just that motion.
+The Blink camera's live view now lists recent motion underneath it, like the Blink app: events grouped by day, the newest as a large tile, each with a picture, the time and how long it lasted. Tapping one opens a full-screen player for a short video of just that motion, with Older/Newer buttons, and the open player updates itself when a video arrives.
 - **Video is cut from the clip archive, not re-recorded.** When the archive downloads a Blink clip, any motion it covers is cut out with ffmpeg (stream copy, a few seconds either side). The camera's motion timestamps run about 9 s behind the clip's own clock, so the cut corrects for that offset, measured against a known car arrival.
-- **Honest states:** a tile says "Now" while motion is ongoing, "Saving…" while the clip hasn't arrived (Blink clips land 5 to 10 minutes late), and "No video" when the motion fell in one of the short gaps between Blink's recordings.
-- **Stays on Home Assistant:** excerpts are kept for the last 30 events (3 days at most), and the card asks Home Assistant to sign each media link, so only signed-in users can open them. The cutting runs in the background and can never hold up the archive.
-- Tested by cutting a real clip and by browser checks against a Home Assistant-like fake. This one has not had a Codex review yet.
+- **Honest states:** a tile says "Live" while motion is ongoing, "Saving" while the clip hasn't arrived, and "No video" when the motion fell in one of the short gaps between Blink's recordings. While a motion event waits for its video, the archive checks Blink every minute instead of every five, so videos land a few minutes sooner.
+- **Stays on Home Assistant:** excerpts are kept for the last 30 events (3 days at most), and the card asks Home Assistant to sign each media link, so only signed-in users can open them. Cutting runs in one bounded background queue (only the front camera's clips, and only clips that contain the motion itself), so it can never hold up the archive or fill the Pi's memory.
+- **Safe mode switching for the archive's delete mode:** switching deletes off takes effect at once, even mid-delete, and a single writer makes sure the newest mode request is what ends up on disk, so a restart can't bring back a switched-off delete mode.
+- Codex reviewed it over eight rounds; each fix has a test shown to fail without it, alongside a real-clip cut and browser checks against a Home Assistant-like fake.
 
 ## Glasshouse theme
 A custom dark and light theme: a CSS-gradient backdrop, translucent cards with backdrop blur (card-mod), a green accent and pastel "on" states, styled for Mushroom and Bubble cards.
