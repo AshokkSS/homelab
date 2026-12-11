@@ -29,6 +29,13 @@ The main dashboard card is a painted picture of the house, by day or by night fr
 - **The front door is drawn open** while its contact sensor is open, and the cars on the drive come from the Blink driveway detection. Spots for the Blink camera and the doorbell open their views and pulse on motion or a ring.
 - Codex reviewed it over five rounds. It is covered by 80 checks in the browser against a Home Assistant-like fake.
 
+## Recent motion under the camera view
+The Blink camera's live view now lists recent motion underneath it, like the Blink app: one tile per event with a picture, the time and how long it lasted. Tapping a tile plays a short video of just that motion.
+- **Video is cut from the clip archive, not re-recorded.** When the archive downloads a Blink clip, any motion it covers is cut out with ffmpeg (stream copy, a few seconds either side). The camera's motion timestamps run about 9 s behind the clip's own clock, so the cut corrects for that offset, measured against a known car arrival.
+- **Honest states:** a tile says "Now" while motion is ongoing, "Saving…" while the clip hasn't arrived (Blink clips land 5 to 10 minutes late), and "No video" when the motion fell in one of the short gaps between Blink's recordings.
+- **Stays on Home Assistant:** excerpts are kept for the last 30 events (3 days at most), and the card asks Home Assistant to sign each media link, so only signed-in users can open them. The cutting runs in the background and can never hold up the archive.
+- Tested by cutting a real clip and by browser checks against a Home Assistant-like fake. This one has not had a Codex review yet.
+
 ## Glasshouse theme
 A custom dark and light theme: a CSS-gradient backdrop, translucent cards with backdrop blur (card-mod), a green accent and pastel "on" states, styled for Mushroom and Bubble cards.
 
