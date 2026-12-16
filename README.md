@@ -64,7 +64,7 @@ flowchart LR
 | [Local AI](docs/local-ai.md) | A 12B model and a 35B mixture-of-experts model on 24 GB, chosen by a seven-build benchmark: an idle-time switcher, and a model swapper for coding agents | llama.cpp, Ollama, MTP speculative decoding |
 | [Home server](docs/homeserver.md) | An old PC turned into a Debian + Docker server replacing Google Photos | Debian, Docker Compose, Immich, Pi-hole, Tailscale |
 | [Home Assistant](docs/home-assistant.md) | A WebRTC-only Nest doorbell made into a native Apple Home video doorbell, and a tappable house picture that switches lights | HA, go2rtc (patched), HomeKit, YAML templates |
-| [OrderManager](docs/projects/ordermanager.md) | A multi-user web app that tracks online orders from mailbox emails and carrier tracking | Python, Flask, Postgres, HTMX, Railway · 647 tests |
+| [OrderManager](docs/projects/ordermanager.md) | A multi-user web app that tracks online orders from mailbox emails and carrier tracking | Python, Flask, Postgres, HTMX, Railway · 656 tests |
 | [Trackers research](docs/projects/trackers-research.md) | A parcel-tracking client and browser-telemetry research | Python, Node, HAR analysis via MCP · 232 tests |
 | [Cashback extension](docs/projects/cs-extension.md) | A Chrome extension that routes shopping trips through cashback links automatically | Manifest V3 · 24 tests |
 | [RimZ rooms](docs/projects/rimz-rooms.md) | One window showing every AI agent at work, live: Claude, Codex, the local model and unattended runs | RimZ (patched), tmux, Ghostty, Python |
@@ -156,7 +156,7 @@ Click a project to expand it.
 - **Multi-user web security:** per-user scoping, encrypted mailbox credentials, CSRF, an enforced CSP, sign-in throttling and CSV formula escaping.
 - **Concurrency:** independent pollers with leases, row locks on status changes, and versioned orders for cheap live refresh.
 - **API integration:** a second mail source through a hosted inbox API: tasks are sent, then their results collected on a later pass, under time budgets and fair per-user scheduling.
-- **CI/CD:** tests and headless browser checks gate the deploy image, and pushes are scanned for secrets. 647 tests.
+- **CI/CD:** tests and headless browser checks gate the deploy image, and pushes are scanned for secrets. 656 tests.
 - **Cloud + local AI:** tests and a bug fix were delegated to a local 27B model under Claude's brief and review, with Codex approving before commit.
 </details>
 
