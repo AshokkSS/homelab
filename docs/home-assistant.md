@@ -21,6 +21,14 @@ flowchart LR
 - **Battery friendly:** dashboards show the live stream only for 30 s after a ring, and a still picture the rest of the time.
 - **Snapshots:** a shell script holds the stream open briefly so the Home app joins a warm stream, and saves the first full-resolution frame (Nest starts at a low resolution).
 
+## Front door alerts on the phone
+The Blink camera now runs an always-on live view, so it became the only source of motion alerts, and the battery Nest doorbell streams only when someone rings.
+- **Live video inside the notification:** iPhone alerts carry the camera, so a long-press plays it live without opening the app (Blink on motion, the doorbell restream on a ring). Tapping opens a full-screen live page in Home Assistant.
+- **A 404 traced to the iOS app:** alert pictures failed to load because the companion app adds a relative attachment URL as a path, escaping the `?` of a cache-busting query into `%3F`. Dropping the query on iPhone alerts fixed it; Android keeps it.
+- **Ring alerts swap in the doorbell's picture:** the alert goes out at once with the Blink picture, then quietly replaces it with the doorbell's ring snapshot. Each snapshot is tied to its own ring through a template sensor, so a snapshot that finishes early, or a second press, can't mix up pictures.
+- **Nothing wakes the doorbell except a ring:** motion snapshots, the GIF clip, timed health checks and the wall display's motion view were moved to Blink. When the doorbell is in Blink fallback, the next ring checks it and switches back.
+- Codex reviewed it over three rounds before it was committed.
+
 ## Interactive house card
 The main dashboard card is a painted picture of the house, by day or by night from the sun's position. Each lit room is a separate overlay layer, generated with Python/Pillow from pixel-aligned "lights on" and "lights off" renders using a soft difference mask.
 - **Tap a window to switch that room's light.** The picture changes at once (optimistic UI). Home Assistant's report only replaces the wish once it is newer than the state the request was sent against. There is one request in flight per light, the latest tap wins, and a stalled request times out instead of blocking.
@@ -33,7 +41,7 @@ The main dashboard card is a painted picture of the house, by day or by night fr
 The Blink camera's live view now lists recent motion underneath it, like the Blink app: events grouped by day, the newest as a large tile, each with a picture, the time and how long it lasted. Tapping one opens a full-screen player for a short video of just that motion, with Older/Newer buttons, and the open player updates itself when a video arrives.
 - **Video is cut from the clip archive, not re-recorded.** When the archive downloads a Blink clip, any motion it covers is cut out with ffmpeg (stream copy, a few seconds either side). The camera's motion timestamps run about 9 s behind the clip's own clock, so the cut corrects for that offset, measured against a known car arrival.
 - **Honest states:** a tile says "Live" while motion is ongoing, "Saving" while the clip hasn't arrived, and "No video" when the motion fell in one of the short gaps between Blink's recordings. While a motion event waits for its video, the archive checks Blink every minute instead of every five, so videos land a few minutes sooner.
-- **Stays on Home Assistant:** excerpts are kept for the last 30 events (3 days at most), and the card asks Home Assistant to sign each media link, so only signed-in users can open them. Cutting runs in one bounded background queue (only the front camera's clips, and only clips that contain the motion itself), so it can never hold up the archive or fill the Pi's memory.
+- **Short-term on Home Assistant, long-term on the server:** excerpts are kept here for the last 30 events (3 days at most), and every 5 minutes new ones are sent to the [home server's clip archive](homeserver.md#camera-clip-archive) to keep for a year. The card asks Home Assistant to sign each media link, so only signed-in users can open them. Cutting runs in one bounded background queue (only the front camera's clips, and only clips that contain the motion itself), so it can never hold up the archive or fill the Pi's memory.
 - **Safe mode switching for the archive's delete mode:** switching deletes off takes effect at once, even mid-delete, and a single writer makes sure the newest mode request is what ends up on disk, so a restart can't bring back a switched-off delete mode.
 - Codex reviewed it over eight rounds; each fix has a test shown to fail without it, alongside a real-clip cut and browser checks against a Home Assistant-like fake.
 

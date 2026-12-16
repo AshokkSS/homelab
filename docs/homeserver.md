@@ -32,6 +32,8 @@ Home Assistant now copies each new clip from the Blink doorbell camera to the se
 - **Proof before delete:** the receiver decodes the video before keeping it (almost every frame must decode, and the length must match what Blink reports). It writes through a temporary file, flushes it to disk, and answers with the file's size and SHA-256 hash. Home Assistant deletes from Blink only after a fresh "confirm" matches.
 - **Never overwrites:** a name that already exists is either the same bytes (fine) or a refusal. The clips live in their own folder tree, away from the photo library, and the network share for them is read-only.
 - **Tested on the server:** a script runs the receiver against real and deliberately damaged clips (17 cases, all passing).
+- **Motion kept separately:** with the camera's live view always on, Blink labels almost every recording as live view, so its own motion folder stayed nearly empty. Home Assistant's motion excerpts now go there instead, through the same narrow door, trimmed to start on a keyframe so they pass the decode check. The first five days were cut out of the full recordings already on the server (199 clips).
+- **A nightly cleanup by folder date:** full recordings (about 9 GB a day) are kept for 30 days and motion clips (about 0.35 GB a day) for a year, so the archive levels off instead of filling the disk in about three months.
 
 ## Small automations around Immich
 - A 15-minute systemd timer adds every new upload (phone backup or Google Takeout import) to a "Photo Backup" album, through the Immich API.
