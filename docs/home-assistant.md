@@ -58,6 +58,7 @@ The house card draws each family car where it is parked. A small recogniser, tra
 - **Seeing a dark car in the dark:** behind a bigger car at night, one car is only a faint bump of roof. Comparing outline directions within each small neighbourhood makes that edge count as much as a floodlit one.
 - **Measured on unseen days:** each day was scored by weights that hadn't seen it. The hardest spot went from 73% right by day and 65% at night to 99.5% and 98.3%.
 - **It knows what it doesn't know:** a scene unlike its training pictures goes to the older rules, which must then agree for ten minutes. Replaying whole days through the full detector caught a "stuck" fault before it went live.
+- **Fast when it's sure, slow when it isn't:** the card used to wait minutes before believing a change. Now ten seconds of very confident, matching answers is enough, and anything less certain still takes the slow route. Replaying 217 motion clips through the old and new code on a virtual clock cut the typical delay from 190 s to 24 s, with the same final answer on every clip.
 - It needs only NumPy and runs on the Raspberry Pi.
 
 ## Recent motion under the camera view
