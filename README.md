@@ -145,6 +145,7 @@ Click a project to expand it.
 - **Media pipelines:** ffmpeg stills and GIFs, stream warm-up, and handling a low-resolution first IDR frame.
 - **Custom Lovelace card (vanilla JS, SVG):** an interactive house picture with optimistic light control, per-light request ordering, robust touch gestures, container queries and accessibility, plus image layers built with Pillow.
 - **Video from an archive:** motion excerpts cut from archived camera clips with ffmpeg stream copy, a measured clock offset, and signed media links in a custom card.
+- **Small on-device vision models:** NumPy-only classifiers trained on hand-checked camera footage, scored on days they hadn't seen, that tell the cars apart and stop headlights raising alerts.
 - **Front-end theming:** a custom theme with card-mod, translucent cards and backdrop blur.
 - **Ops:** export through an allowlist with automatic redaction, and nightly backups with safe-order updates.
 </details>

@@ -29,6 +29,13 @@ The Blink camera now runs an always-on live view, so it became the only source o
 - **Nothing wakes the doorbell except a ring:** motion snapshots, the GIF clip, timed health checks and the wall display's motion view were moved to Blink. When the doorbell is in Blink fallback, the next ring checks it and switches back.
 - Codex reviewed it over three rounds before it was committed.
 
+## Alerts for people and cars, not headlights
+The live view's motion check only saw that the picture had changed, so passing headlights could alert everyone. All 460 archived motion clips were reviewed by eye to find the causes, and a second step now checks *what* moved before an alert goes out.
+- **Most false alerts were light:** headlights sweeping the paving, light spilling from the hall, and a subtler one, the after-glow. A beam was absorbed into the "empty scene" reference, so the paving going dark again counted as movement.
+- **A small model, not a big one:** a linear classifier on edge directions, brightness change and recent movement around the changed area. It needs only NumPy and runs on the Raspberry Pi.
+- **Measured on unseen days:** each day was scored by weights that hadn't seen it. 75 of 417 triggers no longer alert, most of them only light.
+- **Tested as shipped:** the clips were decoded with the live system's own video settings and replayed through the code that was deployed.
+
 ## The wall tablet answers the door
 When the camera sees someone, or the bell rings, the wall tablet leaves its dashboard for a live page with the camera's picture and sound and a hold-to-talk button, then goes back by itself.
 - **One microphone path for both views:** talking goes through the camera's own two-way audio, so it works the same whether movement or the bell opened the page.
