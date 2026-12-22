@@ -29,6 +29,14 @@ The Blink camera now runs an always-on live view, so it became the only source o
 - **Nothing wakes the doorbell except a ring:** motion snapshots, the GIF clip, timed health checks and the wall display's motion view were moved to Blink. When the doorbell is in Blink fallback, the next ring checks it and switches back.
 - Codex reviewed it over three rounds before it was committed.
 
+## The wall tablet answers the door
+When the camera sees someone, or the bell rings, the wall tablet leaves its dashboard for a live page with the camera's picture and sound and a hold-to-talk button, then goes back by itself.
+- **One microphone path for both views:** talking goes through the camera's own two-way audio, so it works the same whether movement or the bell opened the page.
+- **Listening before asking:** the automation first waits for the tablet's "page opened" event and only then tells it to navigate. The earlier order could miss a fast reply.
+
+## What the car charger uses, without a meter on it
+The charger has no meter of its own, so its share is worked out from the whole house's live reading: a charge adds one large, steady load that nothing else in the house holds for long. It is shown as today's figure and a day-by-day graph. Past days were filled in from existing history, and the calculation has its own tests.
+
 ## Interactive house card
 The main dashboard card is a painted picture of the house, by day or by night from the sun's position. Each lit room is a separate overlay layer, generated with Python/Pillow from pixel-aligned "lights on" and "lights off" renders using a soft difference mask.
 - **Tap a window to switch that room's light.** The picture changes at once (optimistic UI). Home Assistant's report only replaces the wish once it is newer than the state the request was sent against. There is one request in flight per light, the latest tap wins, and a stalled request times out instead of blocking.
