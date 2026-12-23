@@ -29,6 +29,14 @@ The Blink camera now runs an always-on live view, so it became the only source o
 - **Nothing wakes the doorbell except a ring:** motion snapshots, the GIF clip, timed health checks and the wall display's motion view were moved to Blink. When the doorbell is in Blink fallback, the next ring checks it and switches back.
 - Codex reviewed it over three rounds before it was committed.
 
+## A live view that copes with a bad signal
+Tapping an alert could open a black screen when the phone's signal was poor. The live page now has its own player, which leaves decoding to the phone and looks after everything around it.
+- **A picture first, then video:** a recent still appears in about 0.1 s, while video takes a few seconds because the camera only sends a complete picture every four. If video stalls or can't get through, stills carry on about once a second.
+- **Knowing whose fault it is:** the server says whether the camera is sending, so the page waits out a camera restart but rebuilds a connection that has failed or gone silent.
+- **Measured before changing:** joining the Pi's already-open copy of the doorbell stream looked like an obvious shortcut. Timing it showed it was slower than connecting directly, so it wasn't used.
+- **Gentle on the battery doorbell:** after a ring, that ring's photo is shown with its time while the doorbell wakes. The page makes a few spaced-out attempts, then waits for a tap.
+- **Tested against failure:** no signal, blocked video, a silent connection, a dropped stream and a camera restart were each simulated in the browser. That caught a request that could have waited forever. Each real opening is logged, so a slow one can be explained later.
+
 ## Alerts for people and cars, not headlights
 The live view's motion check only saw that the picture had changed, so passing headlights could alert everyone. All 460 archived motion clips were reviewed by eye to find the causes, and a second step now checks *what* moved before an alert goes out.
 - **Most false alerts were light:** headlights sweeping the paving, light spilling from the hall, and a subtler one, the after-glow. A beam was absorbed into the "empty scene" reference, so the paving going dark again counted as movement.
