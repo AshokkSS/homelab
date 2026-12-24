@@ -21,6 +21,10 @@ flowchart LR
 - **Battery friendly:** dashboards show the live stream only for 30 s after a ring, and a still picture the rest of the time.
 - **Snapshots:** a shell script holds the stream open briefly so the Home app joins a warm stream, and saves the first full-resolution frame (Nest starts at a low resolution).
 
+## The Blink camera in Apple Home too
+Blink doesn't support Apple Home, so its always-on live view is offered as a second camera next to the doorbell, in full 1080p with sound. The video is passed through without re-encoding, which keeps the load on the Raspberry Pi low.
+- **Surviving the camera's restarts:** each Blink session is ended after about five minutes so its recording is kept, which would have closed the Home app's picture too. A test showed the video tool's own reconnect option did nothing for this kind of stream, so the relay now keeps one connection open and carries on into the next session.
+
 ## Front door alerts on the phone
 The Blink camera now runs an always-on live view, so it became the only source of motion alerts, and the battery Nest doorbell streams only when someone rings.
 - **Live video inside the notification:** iPhone alerts carry the camera, so a long-press plays it live without opening the app (Blink on motion, the doorbell restream on a ring). Tapping opens a full-screen live page in Home Assistant.
